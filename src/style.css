@@ -577,10 +577,9 @@ dialog.discover-sheet.slide-to-edition::backdrop{animation:discover-edition-back
 .publication-shell .site-footer{color:color-mix(in srgb,var(--shell-ink) 62%,transparent)}
 .publication-shell .reader{background:var(--edition-bg);color:var(--edition-ink);box-shadow:0 24px 70px color-mix(in srgb,var(--publication-brand) 28%,transparent)}
 
-.publication-shell .wallet-button{background:#ffffff12;border-color:#ffffff3d;color:#fff}
-.publication-shell .discover-button{background:#ffffff12;border-color:#ffffff5c;color:#fff}
-.publication-shell .discover-button svg{color:#fff}
-.publication-shell .wallet-button .axate-mark{color:#fff}
+.publication-shell .wallet-button{background:color-mix(in srgb,var(--shell-ink) 7%,transparent);border-color:color-mix(in srgb,var(--shell-ink) 24%,transparent);color:var(--shell-ink)}
+.publication-shell .discover-button{background:color-mix(in srgb,var(--shell-ink) 7%,transparent);border-color:color-mix(in srgb,var(--shell-ink) 36%,transparent);color:var(--shell-ink)}
+.publication-shell .discover-button svg,.publication-shell .wallet-button .axate-mark{color:var(--shell-ink)}
 .publication-shell .story-content,.publication-shell .story-content:not(.sponsored){background:var(--edition-bg);color:var(--edition-ink)}
 .publication-shell .story-content:not(.sponsored) .standfirst{color:var(--edition-ink)}
 .publication-shell .story-content:not(.sponsored) .body-copy,.publication-shell .story-content:not(.sponsored) .takeaway p{color:color-mix(in srgb,var(--edition-ink) 84%,var(--edition-bg))}

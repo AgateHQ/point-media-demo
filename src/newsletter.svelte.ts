@@ -1,4 +1,8 @@
-const storageKey = 'the-point-newsletters-v1';
+import { readerContext } from './data';
+
+const storageKey = readerContext.variant === 'real-publishers'
+  ? 'the-point-real-publishers-newsletters-v1'
+  : 'the-point-newsletters-v1';
 
 function restoreSubscriptions(): string[] {
   for (const kind of ['localStorage', 'sessionStorage']) {

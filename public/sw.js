@@ -1,7 +1,9 @@
-const CACHE_NAME = 'axate-network-demo-v3';
+const CACHE_NAME = 'axate-network-demo-v4';
 const CORE_ASSETS = [
   '/',
   '/index.html',
+  '/real-publishers/index.html',
+  '/real-publishers.webmanifest',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/icons/apple-touch-icon.png',
@@ -49,14 +51,24 @@ self.addEventListener('fetch', event => {
   }
 
   if (request.mode === 'navigate') {
+    const page = {
+      '/': '/index.html',
+      '/index.html': '/index.html',
+      '/real-publishers': '/real-publishers/index.html',
+      '/real-publishers/': '/real-publishers/index.html',
+      '/real-publishers/index.html': '/real-publishers/index.html',
+    }[url.pathname];
+    if (!page) return;
     event.respondWith(
       fetch(request)
         .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put('/index.html', copy));
+          if (response.ok) {
+            const copy = response.clone();
+            event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(page, copy)));
+          }
           return response;
         })
-        .catch(() => caches.match('/index.html'))
+        .catch(() => caches.match(page))
     );
     return;
   }

@@ -3,7 +3,7 @@ import { richTextText, type EditionContent, type RichTextDocument } from './edit
 import { publicationTheme } from './publicationTheme';
 export interface Story {id:string; tag:string; title:string; subtitle:string; body:string; expandedBody:string; image:string; takeaway:string; richText?:RichTextDocument; imageAlt?:string; videoUrl?:string; date?:string; author?:string; authorRole?:string}
 export const stories:Story[] = [...storiesData];
-export const readerContext: { edition: EditionContent | null; preview: EditionContent | null; publicationId: string; assetBase?: string } = { edition: null, preview: null, publicationId: 'the-scoop' };
+export const readerContext: { edition: EditionContent | null; preview: EditionContent | null; publicationId: string; assetBase?: string; variant?: 'real-publishers' } = { edition: null, preview: null, publicationId: 'the-scoop' };
 
 export interface Publication {
   id: string;
@@ -19,6 +19,8 @@ export interface Publication {
   header: string;
   canvas: string;
   logoUrl?: string;
+  mastheadLogoUrl?: string;
+  iconUrl?: string;
   theme?: string;
   headerInk?: string;
 }
@@ -31,7 +33,11 @@ export const publications:Publication[] = [
   {id:'pitchline',name:'Pitchline',subtitle:'MEDIA · MARKETING · ADTECH',storyOrder:[4,28,29,30,31,48,52,43,42],previewRatio:.25,color:'#f8f5ff',accent:'#5B21B6',brand:'#5B21B6',ink:'#15132B',brandInk:'#ffffff',header:'#15132B',canvas:'#e7e0f3'},
 ];
 export const legacyPublicationIds:Record<string,string> = {'the-point':'the-scoop',afterhours:'brightwire',touchline:'full-time',pulse:'evening-lantern'};
-export function publicationLogo(pub:Publication,variant:'colour'|'white'|'icon'='colour'){return pub.logoUrl || `${readerContext.assetBase || import.meta.env.BASE_URL}newspaper-logos/${pub.id}/${pub.id}_${variant==='icon'?'icon':`logo_${variant}`}.svg`;}
+export function publicationLogo(pub: Publication, variant: 'colour' | 'white' | 'icon' = 'colour') {
+  if (variant === 'white' && pub.mastheadLogoUrl) return pub.mastheadLogoUrl;
+  if (variant === 'icon' && pub.iconUrl) return pub.iconUrl;
+  return pub.logoUrl || `${readerContext.assetBase || import.meta.env.BASE_URL}newspaper-logos/${pub.id}/${pub.id}_${variant === 'icon' ? 'icon' : `logo_${variant}`}.svg`;
+}
 export function nextPublicationId(id:string){const index=publications.findIndex(p=>p.id===id);return publications[(index+1)%publications.length].id;}
 
 export function articlePreview(story:Story,ratio=.4){const full=story.expandedBody;const target=Math.floor(full.length*ratio);const sentenceEnd=full.lastIndexOf('. ',target);const cut=sentenceEnd>=target*.8?sentenceEnd+1:full.lastIndexOf(' ',target);return full.slice(0,cut>0?cut:target).trim();}

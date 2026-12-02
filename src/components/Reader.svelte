@@ -146,7 +146,13 @@
       </div>
       <h1>{story.title.replace(/\n/g, ' ')}</h1>
       {#if story.subtitle}<p class="standfirst">{story.subtitle}</p>{/if}
-      <div class="article-byline"><span><strong>By {story.author || `${pub.name} team`}</strong><span class="byline-desk"> · {story.authorRole || section}</span></span><time datetime={date}>{dateLabel}</time></div>
+      <div class="article-byline">
+        <span>
+          <strong>By {story.author || (readerContext.variant === 'real-publishers' ? 'Axate' : `${pub.name} team`)}</strong>
+          <span class="byline-desk"> · {readerContext.variant === 'real-publishers' ? 'Demo story' : story.authorRole || section}</span>
+        </span>
+        <time datetime={date}>{dateLabel}</time>
+      </div>
     </header>
     {#if !hasVideo}{@render articleMedia()}{/if}
     </EditionCard>

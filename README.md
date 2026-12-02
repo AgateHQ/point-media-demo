@@ -13,6 +13,8 @@ The static demo runs at http://localhost:5173. The database-backed publication d
 
 `npm run dev:web` and `npm run dev:cms` start either app independently. SQLite is created automatically in `cms/data/payload.db`; uploaded files are stored in `cms/media/`. Both survive restarts and are ignored by Git.
 
+The static reader also serves `/real-publishers/` in development and in the web build. It uses the same fictional stories and reader layout with Daily Mail, The Guardian, The Sun, The Times and Good Housekeeping branding. Its wallet, reading progress and newsletter choices are stored separately from the root demo. See the [logo sources](public/publisher-logos/SOURCES.md).
+
 ## Editorial workflow
 
 1. Open **Publications**, create a publication, and enter its name, headline, uploaded logo, and one **Brand colour** hex value (for example `#2563eb`). The **Slug** is generated from its name on first save. Media uploads ask for a description / alt text.

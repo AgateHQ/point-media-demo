@@ -1,10 +1,25 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type ViteDevServer } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+
+function servePublisherDirectory(server: Pick<ViteDevServer, 'middlewares'>) {
+  server.middlewares.use((request, response, next) => {
+    if (!request.url || !/^\/real-publishers(?:\?|$)/.test(request.url)) return next();
+    response.writeHead(308, { Location: request.url.replace('/real-publishers', '/real-publishers/') });
+    response.end();
+  });
+}
 
 // The GitHub Pages custom domain serves this project from the domain root.
 export default defineConfig({
   base: '/',
-  plugins: [svelte()],
+  plugins: [svelte(), {
+    name: 'real-publishers-directory',
+    configureServer: servePublisherDirectory,
+    configurePreviewServer: servePublisherDirectory,
+  }],
+  build: {
+    rollupOptions: { input: ['index.html', 'real-publishers/index.html'] },
+  },
   server: {
     watch: { ignored: ['**/cms/**'] },
     proxy: {
