@@ -1,7 +1,24 @@
 import storiesData from './stories.json';
 import { richTextText, type EditionContent, type RichTextDocument } from './editionContent';
 import { publicationTheme } from './publicationTheme';
-export interface Story {id:string; tag:string; title:string; subtitle:string; body:string; expandedBody:string; image:string; takeaway:string; richText?:RichTextDocument; imageAlt?:string; videoUrl?:string; date?:string; author?:string; authorRole?:string}
+export interface Story {
+  id: string;
+  tag: string;
+  title: string;
+  subtitle: string;
+  body: string;
+  expandedBody: string;
+  image: string;
+  takeaway: string;
+  richText?: RichTextDocument;
+  imageAlt?: string;
+  videoUrl?: string;
+  date?: string;
+  author?: string;
+  authorRole?: string;
+  source?: { name: string; url: string };
+  imageCredit?: { title: string; author: string; url: string; licence: string; licenceUrl: string };
+}
 export const stories:Story[] = [...storiesData];
 export const readerContext: { edition: EditionContent | null; preview: EditionContent | null; publicationId: string; assetBase?: string; variant?: 'real-publishers' } = { edition: null, preview: null, publicationId: 'the-scoop' };
 

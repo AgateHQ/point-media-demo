@@ -13,6 +13,8 @@
 
   onMount(() => {
     let initialScroll = window.scrollY;
+    let restoringScroll = demo.storyView.scroll > 0;
+    let restoredScroll: number | undefined;
     let frame = 0;
     let timer = 0;
     const content = zone.closest<HTMLElement>('.story-content')!;
@@ -50,7 +52,15 @@
       progress = Math.max(0, Math.min(1,
         (window.scrollY - start) / Math.max(1, end - start),
         (window.scrollY - initialScroll) / minimumScroll));
-      if (progress < 1) return;
+      // Resuming a text view can restore an already-scrolled preview. Only a
+      // subsequent scroll should initiate the unlock from that position.
+      if (restoringScroll) {
+        restoredScroll = window.scrollY;
+        restoringScroll = false;
+      } else if (window.scrollY !== restoredScroll) {
+        restoredScroll = undefined;
+      }
+      if (progress < 1 || restoredScroll !== undefined) return;
       opening = true;
       toppedUp = ensureBalance();
       timer = window.setTimeout(finishOpening, motion.matches ? 0 : toppedUp ? 1050 : 650);

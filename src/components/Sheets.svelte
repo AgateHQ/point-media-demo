@@ -57,7 +57,7 @@
     closing = true;
     timer = window.setTimeout(() => { demo.sheet = null; }, delay);
   }
-  function enter(article: DiscoverArticle, motion: 'down' | 'up') {
+  function enter(article: DiscoverArticle, motion: 'down' | 'up', readArticle = false) {
     if (entering || closing) return;
     if (article.href) {
       demo.sheet = null;
@@ -67,7 +67,7 @@
     const delay = motionDelay(motion === 'up' ? 620 : 320);
     entering = delay > 0;
     slideToEdition = delay > 0 && motion === 'up';
-    openStory(article.story.id, article.publication.id, !delay);
+    openStory(article.story.id, article.publication.id, !delay, readArticle);
     if (delay) timer = window.setTimeout(() => { demo.sheet = null; }, delay);
   }
   function events(node: HTMLDialogElement) {

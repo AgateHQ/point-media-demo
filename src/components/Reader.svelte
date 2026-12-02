@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { demo, currentPub, getStories, storyIndex, isPartnerMoment, pubExpanded, pubCollected, halfwayProgress, collect, home, claim, move, openSheet } from '../demo.svelte';
-  import { articlePreview, storyVideos, storySections, readerContext } from '../data';
+  import { demo, currentPub, getStories, storyIndex, isPartnerMoment, pubExpanded, pubCollected, halfwayProgress, collect, home, claim, move, openSheet, toggleFavouritePublication } from '../demo.svelte';
+  import { articlePreview, storySections, readerContext } from '../data';
+  import { discoverVideo } from '../discover';
   import { richTextPreview } from '../editionContent';
   import imageAssets from '../image-assets.json';
   import { readerIsAtBottom } from '../gestures';
@@ -17,7 +18,9 @@
   import StoryVideo from './StoryVideo.svelte';
   import NewsletterSignup from './NewsletterSignup.svelte';
 
+  let { onshowmedia }: { onshowmedia?: () => void } = $props();
   let pub = $derived(currentPub());
+  let isFavourite = $derived(demo.data.favouritePublicationIds.includes(pub.id));
   let index = $derived(storyIndex());
   let story = $derived(getStories()[index]);
   let ad = $derived(isPartnerMoment());
@@ -29,8 +32,8 @@
   const halfwayOnArrival = untrack(() => halfway.reached);
   const rewardOnArrival = untrack(() => demo.data.reward);
   let pauseForHalfway = $derived(!ad && index === halfway.target - 1 && halfway.reached && !halfwayOnArrival);
-  let videoId = $derived(!ad ? storyVideos[`${pub.id}:${story.id}`] : '');
-  let hasVideo = $derived(!!story.videoUrl || !!videoId);
+  let backgroundVideo = $derived(ad || story.videoUrl ? undefined : discoverVideo({ story, publication: pub }));
+  let hasVideo = $derived(!!story.videoUrl || !!backgroundVideo);
   let parts = $derived((expanded ? story.expandedBody : articlePreview(story, pub.previewRatio)).split('\n\n'));
   let newsletterPosition = $derived(Math.ceil((parts.length + 1) / 2));
   let section = $derived(storySections[story.id] || 'News');
@@ -94,15 +97,26 @@
 </script>
 
 {#snippet articleMedia()}
-  <figure class="article-figure" class:article-video-lead={hasVideo}>
+  <figure class="article-figure" class:article-video-lead={hasVideo} class:article-publisher-video={onshowmedia && hasVideo}>
     <div class="article-media">
-      {#if story.videoUrl}<StoryVideo url={story.videoUrl} title={`Video: ${story.title}`} />{:else}
-      <ResponsiveImage class={`article-image${videoId ? ' video-fallback' : ''}`} image={story.image as keyof typeof imageAssets}
+      {#if story.videoUrl}<StoryVideo url={story.videoUrl} title={`Video: ${story.title.replace(/\n/g, ' ')}`} paused={!!onshowmedia && !!demo.sheet} />{:else}
+      <ResponsiveImage class={`article-image${backgroundVideo ? ' video-fallback' : ''}`} image={story.image as keyof typeof imageAssets}
         alt={story.imageAlt || story.title.replace(/\n/g, ' ')} sizes="(max-width: 430px) calc(100vw - 42px), 388px" priority="high" />
-      {#if videoId}<BackgroundVideo id={videoId} title={`Background video for ${story.title.replace('\n', ' ')}`} />{/if}
+      {#if backgroundVideo}<BackgroundVideo source={backgroundVideo} title={`Background video for ${story.title.replace('\n', ' ')}`} />{/if}
       {/if}
     </div>
-    <figcaption><span>{section} · {pub.name}</span><span>{hasVideo ? 'Video' : story.richText ? story.imageAlt || '' : 'Photo: Alexander London'}</span></figcaption>
+    <figcaption>
+      <span>{section} · {pub.name}</span>
+      {#if story.imageCredit && !hasVideo}
+        <span class="article-photo-credit">
+          Photo by {story.imageCredit.author} · Resized ·
+          <a href={story.imageCredit.url} target="_blank" rel="noopener noreferrer">{story.imageCredit.title}</a> ·
+          <a href={story.imageCredit.licenceUrl} target="_blank" rel="noopener noreferrer">{story.imageCredit.licence}</a>
+        </span>
+      {:else}
+        <span>{hasVideo ? 'Video' : story.richText ? story.imageAlt || '' : 'Photo: Alexander London'}</span>
+      {/if}
+    </figcaption>
   </figure>
 {/snippet}
 
@@ -130,31 +144,49 @@
   </article>
 {:else}
   <article class="story-content article-page" class:expanded data-story-id={story.id}>
+    {#if onshowmedia && hasVideo}{@render articleMedia()}{/if}
     <div class="article-tools">
-      <button onclick={home} class="article-back" aria-label="Back to first article"><Icon /><span>First article</span></button>
+      {#if onshowmedia}
+        <button onclick={onshowmedia} class="article-back article-media-back">
+          <Icon /><span>{hasVideo ? 'Back to video' : 'Back to photo'}</span>
+        </button>
+      {:else}
+        <button onclick={home} class="article-back" aria-label="Back to first article"><Icon /><span>First article</span></button>
+      {/if}
+      {#if readerContext.variant === 'real-publishers'}
+        <button class="article-set-button publisher-favourite" onclick={() => toggleFavouritePublication(pub.id)}
+          aria-label={`Favourite ${pub.name}`} aria-pressed={isFavourite}>
+          <Icon name="heart" /><span>Favourite</span>
+        </button>
+      {/if}
       <button class="article-set-button" onclick={() => openSheet('collection')} aria-label={`View your daily set, ${collectedCount} of ${getStories().length} cards collected`}>
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="3" width="5" height="6" rx=".5" /><rect x="12" y="3" width="5" height="6" rx=".5" /><rect x="3" y="12" width="5" height="5" rx=".5" /><rect x="12" y="12" width="5" height="5" rx=".5" /></svg>
         <span>Your set</span><strong>{collectedCount} / {getStories().length}</strong>
       </button>
     </div>
     <EditionCard {story} number={index + 1} total={getStories().length} {collected}>
-    {#if hasVideo}{@render articleMedia()}{/if}
+    {#if hasVideo && !onshowmedia}{@render articleMedia()}{/if}
     <header class="article-head">
+      {#if onshowmedia && !hasVideo && !story.imageCredit}
+        <button class="article-media-preview" onclick={onshowmedia} aria-label="Open full-size photo">
+          <ResponsiveImage class="article-media-thumbnail" image={story.image} alt="" sizes="84px" />
+        </button>
+      {/if}
       <div class="article-kicker">
         <span class="article-label">{#if pub.id === 'the-scoop'}<span aria-hidden="true">★</span>{/if}{story.tag}</span>
         <span class="article-section">{section}</span>
       </div>
-      <h1>{story.title.replace(/\n/g, ' ')}</h1>
+      <h1 tabindex="-1">{story.title.replace(/\n/g, ' ')}</h1>
       {#if story.subtitle}<p class="standfirst">{story.subtitle}</p>{/if}
       <div class="article-byline">
         <span>
           <strong>By {story.author || (readerContext.variant === 'real-publishers' ? 'Axate' : `${pub.name} team`)}</strong>
-          <span class="byline-desk"> · {readerContext.variant === 'real-publishers' ? 'Demo story' : story.authorRole || section}</span>
+          <span class="byline-desk"> · {story.source ? 'News summary' : readerContext.variant === 'real-publishers' ? 'Demo story' : story.authorRole || section}</span>
         </span>
         <time datetime={date}>{dateLabel}</time>
       </div>
     </header>
-    {#if !hasVideo}{@render articleMedia()}{/if}
+    {#if !hasVideo && (!onshowmedia || story.imageCredit)}{@render articleMedia()}{/if}
     </EditionCard>
     <div class="article-copy">
       {#if story.richText}
@@ -166,10 +198,13 @@
       {#if newsletterPosition === 1}<NewsletterSignup publication={pub} />{/if}
       {#each parts as paragraph, i (i)}
         <p class="body-copy">{paragraph}</p>
-        {#if i === 0}<aside class="article-pullquote" aria-label="The takeaway"><p>{story.takeaway}</p></aside>{/if}
+        {#if i === 0 && story.takeaway}<aside class="article-pullquote" aria-label="The takeaway"><p>{story.takeaway}</p></aside>{/if}
         {#if i === 1 && parts.length > 2}<div class="ad-block article-ad"><span>Advertisement</span></div>{/if}
         {#if i + 2 === newsletterPosition}<NewsletterSignup publication={pub} />{/if}
       {/each}
+      {/if}
+      {#if story.source}
+        <p class="article-source"><a href={story.source.url} target="_blank" rel="noopener noreferrer">Read the full report at {story.source.name} ↗</a></p>
       {/if}
     </div>
     {#if !expanded}<ScrollUnlock storyId={story.id} accent={pub.brand} />{/if}

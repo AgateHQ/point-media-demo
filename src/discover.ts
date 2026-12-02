@@ -16,6 +16,10 @@ export interface DiscoverPublication {
   href?: string;
 }
 
+export type BackgroundVideoSource =
+  | { type: 'youtube'; id: string }
+  | { type: 'file'; url: string };
+
 export function discoverPublications(networkArticles: DiscoverArticle[] = []): DiscoverPublication[] {
   const editions = new Map<string, DiscoverPublication>();
   for (const publication of publications) {
@@ -67,14 +71,23 @@ export function discoverVideoId({ story, publication }: DiscoverArticle) {
   return youtubeVideoId(story.videoUrl) || storyVideos[`${publication.id}:${story.id}`];
 }
 
+export function discoverVideo(article: DiscoverArticle): BackgroundVideoSource | undefined {
+  if (readerContext.variant === 'real-publishers') {
+    const url = article.story.videoUrl;
+    return url ? { type: 'file', url } : undefined;
+  }
+  const id = discoverVideoId(article);
+  return id ? { type: 'youtube', id } : undefined;
+}
+
 export function shuffleDiscoverArticles(articles: DiscoverArticle[]) {
   const shuffled = [...articles];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  const videos = shuffled.filter(article => discoverVideoId(article));
-  const images = shuffled.filter(article => !discoverVideoId(article));
+  const videos = shuffled.filter(article => discoverVideo(article));
+  const images = shuffled.filter(article => !discoverVideo(article));
   if (!videos.length || !images.length) return shuffled;
 
   const alternating: DiscoverArticle[] = [];

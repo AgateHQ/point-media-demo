@@ -3,7 +3,7 @@ Illustrative embedded videos for the fictional Point Media demo.
 Six clips randomly selected from this user-supplied playlist:
 https://www.youtube.com/playlist?list=PLw1GDxO7G8onYy8ZgVx_QughDa9VGfjMn
 
-Clips play on YouTube; no video files are bundled with the app.
+These clips play on YouTube in the fictional demo at the site root.
 These clips are reused across stories to balance Discover at 28 videos and 28 photos.
 
 rain drops background video || 4

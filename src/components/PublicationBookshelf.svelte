@@ -4,9 +4,10 @@
   import PublicationLogo from './PublicationLogo.svelte';
   import ResponsiveImage from './ResponsiveImage.svelte';
 
-  let { editions, disabled = false, onselect }: {
+  let { editions, disabled = false, favourites = false, onselect }: {
     editions: DiscoverPublication[];
     disabled?: boolean;
+    favourites?: boolean;
     onselect: (edition: DiscoverPublication) => void;
   } = $props();
   let shelves = $derived(Array.from({ length: Math.ceil(editions.length / 3) }, (_, index) => editions.slice(index * 3, index * 3 + 3)));
@@ -19,8 +20,14 @@
   }
 </script>
 
-<section class="publication-bookshelf" id="discover-bookshelf" aria-label="Publication bookshelf">
-  <h2 class="bookshelf-title">Publications</h2>
+<section class="publication-bookshelf" id="discover-bookshelf" aria-label={favourites ? 'Favourite publishers' : 'Publication bookshelf'}>
+  <h2 class="bookshelf-title">{favourites ? 'Favourite publishers' : 'Publications'}</h2>
+  {#if favourites && !editions.length}
+    <div class="bookshelf-empty">
+      <h3>No favourites yet</h3>
+      <p>Open a publisher and tap the heart to save it here.</p>
+    </div>
+  {/if}
   <div class="bookshelf-rows">
     {#each shelves as shelf, row (row)}
       <div class="bookshelf-row">
@@ -48,6 +55,9 @@
 <style>
   .publication-bookshelf { position: absolute; inset: 0; container-type: inline-size; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding: max(100px, calc(env(safe-area-inset-top) + 80px)) 24px max(64px, calc(env(safe-area-inset-bottom) + 40px)); background: radial-gradient(ellipse at 30% 10%, #fafafa, #eeeeed 75%); }
   .bookshelf-title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .bookshelf-empty { max-width: 16rem; margin: auto; text-align: center; color: #343434; }
+  .bookshelf-empty h3 { margin: 0 0 8px; font-size: 1.125rem; }
+  .bookshelf-empty p { margin: 0; font-size: .9375rem; line-height: 1.5; }
   .bookshelf-rows { display: grid; flex-shrink: 0; gap: clamp(52px, 9dvh, 84px); width: 100%; margin: auto 0; }
   .bookshelf-row { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; justify-items: center; gap: 24px; padding: 0 13px 14px; }
   .bookshelf-row::after { content: ''; position: absolute; left: 0; right: 0; bottom: 5px; height: 5px; border-top: 1px solid #fff; border-radius: 1px; background: #fafafa; box-shadow: 0 12px 18px #0000001a, 0 3px 4px #00000008; pointer-events: none; }

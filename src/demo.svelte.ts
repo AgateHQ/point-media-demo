@@ -16,6 +16,7 @@ export interface State {
   collected: Record<string, string[]>;
   completed: string[];
   readingDays: string[];
+  favouritePublicationIds: string[];
   publication: string;
 }
 export interface BeforeInstallPromptEvent extends Event {
@@ -42,7 +43,7 @@ function localDay(offset: number) {
   return date;
 }
 function starterReadingDays() { return [-3, -2, -1].map(offset => localDateKey(localDay(offset))); }
-export const fresh = (): State => ({ paid: true, balance: 100, unlockSpend: 0, position: 0, visited: {}, reward: false, screen: 'reader', expanded: {}, collected: {}, completed: [], readingDays: starterReadingDays(), publication: readerContext.publicationId });
+export const fresh = (): State => ({ paid: true, balance: 100, unlockSpend: 0, position: 0, visited: {}, reward: false, screen: 'reader', expanded: {}, collected: {}, completed: [], readingDays: starterReadingDays(), favouritePublicationIds: [], publication: readerContext.publicationId });
 
 function isStoryMap(value: unknown): value is Record<string, string[]> {
   return !!value && typeof value === 'object' && !Array.isArray(value)
@@ -116,6 +117,9 @@ function restore(): State {
       // Preserve the previous demo's established streak when upgrading a save
       // that is already sitting on today's completed edition.
       if (!hadReadingDays && s.screen === 'complete') s.readingDays.push(localDateKey());
+      s.favouritePublicationIds = Array.isArray(s.favouritePublicationIds)
+        ? [...new Set(s.favouritePublicationIds.filter((id: unknown) => publications.some(p => p.id === id)))]
+        : [];
       return s;
     }
   } catch { /* Storage may be unavailable in a private browser session. */ }
@@ -134,6 +138,7 @@ if (readerContext.edition?.mode === 'publication') {
 
 export const demo = $state({
   data: restored,
+  storyView: { text: false, scroll: 0 },
   sheet: null as SheetKind | null,
   installPrompt: null as BeforeInstallPromptEvent | null,
   installed: false,
@@ -288,7 +293,7 @@ export function collect(id: string) {
   demo.data.collected[demo.data.publication].push(id);
   persist();
 }
-export function openStory(id: string, publicationId = demo.data.publication, closeSheet = true) {
+export function openStory(id: string, publicationId = demo.data.publication, closeSheet = true, readArticle = false) {
   settleEditionTurn();
   const publication = publications.find(item => item.id === publicationId);
   if (!publication) return;
@@ -302,7 +307,7 @@ export function openStory(id: string, publicationId = demo.data.publication, clo
     demo.data.position = position;
     demo.data.screen = 'reader';
     if (closeSheet) demo.sheet = null;
-    mark();
+    mark(readArticle);
   }, direction, animate);
 }
 export function persist() {
@@ -311,7 +316,15 @@ export function persist() {
   try { localStorage.setItem(storageKey, json); } catch { /* Fall back to session storage. */ }
   try { sessionStorage.setItem(storageKey, json); } catch { /* Reading still works without storage. */ }
 }
-export function mark() {
+export function toggleFavouritePublication(id: string) {
+  const favourites = demo.data.favouritePublicationIds;
+  demo.data.favouritePublicationIds = favourites.includes(id)
+    ? favourites.filter(favourite => favourite !== id)
+    : [...favourites, id];
+  persist();
+}
+export function mark(readArticle = false) {
+  demo.storyView = { text: readArticle, scroll: 0 };
   if (demo.data.screen === 'reader' && !isPartnerMoment()) {
     const id = getStories()[storyIndex()]?.id;
     if (id && !pubVisited().includes(id)) {

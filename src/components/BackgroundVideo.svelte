@@ -2,10 +2,14 @@
   import { onMount } from 'svelte';
   import { demo } from '../demo.svelte';
   import { youtubeEmbed } from '../data';
+  import type { BackgroundVideoSource } from '../discover';
   import { reducedMotionPreference } from '../motion';
-  let { id, title, kind = 'story' }: { id: string; title: string; kind?: 'story' | 'discover' } = $props();
+  let { source, title, kind = 'story', playback = 'auto', muted = true }: {
+    source: BackgroundVideoSource; title: string; kind?: 'story' | 'discover'; playback?: 'auto' | 'play' | 'pause'; muted?: boolean;
+  } = $props();
   let container: HTMLDivElement;
   let frame = $state<HTMLIFrameElement>();
+  let video = $state<HTMLVideoElement>();
   let visible = $state(false);
   let pageVisible = $state(!document.hidden);
   let allowed = $state(false);
@@ -14,8 +18,9 @@
   let playing = $state(false);
   let unavailable = $state(false);
   let fallbackTimer = 0;
-  let playerId = $derived(kind === 'story' ? 'article-video' : `discover-video-${id}`);
-  let shouldPlay = $derived(allowed && visible && pageVisible && (kind === 'discover' || !demo.sheet));
+  let playerId = $derived(source.type === 'youtube' ? kind === 'story' ? 'article-video' : `discover-video-${source.id}` : undefined);
+  let canLoad = $derived(allowed || playback === 'play' || (playback === 'pause' && loaded));
+  let shouldPlay = $derived(canLoad && playback !== 'pause' && visible && pageVisible && (kind === 'discover' || !demo.sheet));
   function send(func: string) { frame?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); }
   function listen() {
     frame?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: playerId }), '*');
@@ -23,9 +28,17 @@
     fallbackTimer = window.setTimeout(() => { if (!playing && shouldPlay) unavailable = true; }, 6000);
   }
   $effect(() => { if (shouldPlay) loaded = true; });
+  $effect(() => { if (playback === 'play') unavailable = false; });
+  $effect(() => {
+    if (video) {
+      video.muted = muted;
+      if (shouldPlay) void video.play().catch(() => { /* Keep the photo when playback is blocked. */ });
+      else video.pause();
+    }
+  });
   $effect(() => {
     if (!frame || !ready) return;
-    send('mute');
+    send(muted ? 'mute' : 'unMute');
     send(shouldPlay ? 'playVideo' : 'pauseVideo');
   });
   onMount(() => {
@@ -64,8 +77,18 @@
 </script>
 
 <div bind:this={container} class={kind === 'story' ? 'story-video' : 'discover-video'} class:playing class:unavailable aria-hidden="true">
-  {#if loaded && allowed && !unavailable}
-    <iframe bind:this={frame} class={kind === 'discover' ? 'discover-card-video' : undefined} id={playerId} src={youtubeEmbed(id)} {title}
-      allow="autoplay; encrypted-media" referrerpolicy="origin" tabindex="-1" onload={listen}></iframe>
+  {#if loaded && canLoad && !unavailable}
+    {#if source.type === 'file'}
+      <!-- svelte-ignore a11y_media_has_caption (Decorative video behind the story controls and headline.) -->
+      <video bind:this={video} src={source.url} playsinline loop
+        onplaying={() => { playing = true; }} onerror={() => { unavailable = true; }}></video>
+    {:else}
+      <iframe bind:this={frame} class={kind === 'discover' ? 'discover-card-video' : undefined} id={playerId} src={youtubeEmbed(source.id)} {title}
+        allow="autoplay; encrypted-media" referrerpolicy="origin" tabindex="-1" onload={listen}></iframe>
+    {/if}
   {/if}
 </div>
+
+<style>
+  video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+</style>

@@ -25,9 +25,9 @@ function setTurnCanvas() {
   if (shell) document.documentElement.style.setProperty('--edition-turn-canvas', getComputedStyle(shell).backgroundColor);
 }
 
-export function resetReaderScroll() {
+export function resetReaderScroll(top = 0) {
   document.querySelector<HTMLElement>('.reader')?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  window.scrollTo({ top, left: 0, behavior: 'instant' });
 }
 
 // Commit a pending capture before calculating the next destination. Rapid swipes
@@ -41,7 +41,7 @@ export function settleEditionTurn() {
   turn.finish();
 }
 
-export function turnEdition(update: () => void, direction: TurnDirection, animate = true): Promise<void> {
+export function turnEdition(update: () => void, direction: TurnDirection, animate = true, scrollTop = 0): Promise<void> {
   settleEditionTurn();
   let applied = false;
   const apply = () => {
@@ -51,7 +51,7 @@ export function turnEdition(update: () => void, direction: TurnDirection, animat
     // end position and trigger its scroll-to-unlock or collection timers.
     resetReaderScroll();
     flushSync(update);
-    resetReaderScroll();
+    resetReaderScroll(scrollTop);
     if (document.documentElement.dataset.editionTurn) setTurnCanvas();
   };
   const motion = reducedMotionPreference();
@@ -78,7 +78,7 @@ export function turnEdition(update: () => void, direction: TurnDirection, animat
     apply();
     // Older browsers get a small card reveal. Never transform the article
     // itself: that would make the fixed unlock footer move with its content.
-    const card = document.querySelector<HTMLElement>('.reader .edition-card:not(.card-compact), .reader .sponsored-visual, .reader .completion');
+    const card = document.querySelector<HTMLElement>('.reader .edition-card:not(.card-compact), .reader .story-media, .reader .sponsored-visual, .reader .completion');
     if (!card?.animate) { turn.finish(); return; }
     const distance = motionToken('--motion-distance-page', '24px');
     turn.animation = card.animate([

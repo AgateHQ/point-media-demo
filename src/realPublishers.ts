@@ -1,10 +1,18 @@
 import { mount } from 'svelte';
-import { publications, readerContext, storyVideos, type Publication } from './data';
+import { publications, readerContext, stories, type Publication, type Story } from './data';
 import { publicationTheme } from './publicationTheme';
+import { sunStories } from './sunStories';
 import './style.css';
 
 const logos = '/publisher-logos';
-const realPublishers: Publication[] = [
+const clipFolders: Partial<Record<string, string>> = {
+  'daily-mail': 'daily-mail',
+  'the-sun': 'sun',
+  'the-times': 'times',
+};
+const clipFiles = import.meta.glob<string>('../videos/*/web/*.mp4', { eager: true, import: 'default', query: '?url' });
+const clipPaths = Object.keys(clipFiles).sort();
+const realPublishers: (Omit<Publication, 'storyOrder'> & { storyOrder: (number | Story)[] })[] = [
   {
     ...publicationTheme('#004db3'),
     id: 'daily-mail', name: 'Daily Mail', subtitle: 'News, features and entertainment',
@@ -25,7 +33,7 @@ const realPublishers: Publication[] = [
     id: 'the-sun', name: 'The Sun', subtitle: 'News, sport and entertainment',
     headerInk: '#ffffff',
     logoUrl: `${logos}/the-sun.png`,
-    storyOrder: [52, 2, 16, 17, 19, 40, 43, 7, 34, 14, 11], previewRatio: .3,
+    storyOrder: [...sunStories, 2, 16, 19, 43, 7, 34, 14, 11], previewRatio: .3,
   },
   {
     ...publicationTheme('#202020'),
@@ -44,11 +52,27 @@ const realPublishers: Publication[] = [
   },
 ];
 
-publications.splice(0, publications.length, ...realPublishers);
-readerContext.publicationId = realPublishers[0].id;
+const editionStories: Story[] = [];
+const editions: Publication[] = realPublishers.map(publication => {
+  const folder = clipFolders[publication.id];
+  const clips = folder ? clipPaths
+    .filter(path => path.startsWith(`../videos/${folder}/web/`))
+    .map(path => new URL(clipFiles[path], window.location.origin).href) : [];
+  let nextClip = 0;
+  const storyOrder = publication.storyOrder.map(entry => {
+    const story = typeof entry === 'number' ? stories[entry] : entry;
+    const videoUrl = story.videoUrl && clips.length ? clips[nextClip++ % clips.length] : undefined;
+    const storyIndex = editionStories.length;
+    editionStories.push({ ...story, videoUrl });
+    return storyIndex;
+  });
+  return { ...publication, storyOrder };
+});
+
+stories.splice(0, stories.length, ...editionStories);
+publications.splice(0, publications.length, ...editions);
+readerContext.publicationId = editions[0].id;
 readerContext.variant = 'real-publishers';
-storyVideos['the-guardian:music'] = storyVideos['brightwire:music'];
-storyVideos['good-housekeeping:life'] = storyVideos['evening-lantern:life'];
 
 // Load the reader after choosing its publication catalogue and storage keys.
 void import('./App.svelte').then(({ default: App }) => {

@@ -1,6 +1,6 @@
 # The Point
 
-Interactive news demo with a Payload CMS editorial backend. The reader's stories, payments, rewards, and network titles are fictional.
+Interactive news demo with a Payload CMS editorial backend. The reader simulates payments and rewards.
 
 ## Run
 
@@ -13,7 +13,15 @@ The static demo runs at http://localhost:5173. The database-backed publication d
 
 `npm run dev:web` and `npm run dev:cms` start either app independently. SQLite is created automatically in `cms/data/payload.db`; uploaded files are stored in `cms/media/`. Both survive restarts and are ignored by Git.
 
-The static reader also serves `/real-publishers/` in development and in the web build. It uses the same fictional stories and reader layout with Daily Mail, The Guardian, The Sun, The Times and Good Housekeeping branding. Its wallet, reading progress and newsletter choices are stored separately from the root demo. See the [logo sources](public/publisher-logos/SOURCES.md).
+The static reader also serves `/real-publishers/` in development and in the web build. It uses the same reader layout with Daily Mail, The Guardian, The Sun, The Times and Good Housekeeping branding. Its wallet, reading progress and newsletter choices are stored separately from the root demo. See the [logo sources](public/publisher-logos/SOURCES.md).
+
+The Sun edition opens with three Axate summaries of published reporting, followed by fictional demo stories. The summaries link to their sources and show the photo credits and Creative Commons licences in the article.
+
+On `/real-publishers/`, tap the heart in an article to save or remove its publisher. **Discover → Favourites** opens the saved publishers and lets you jump to their editions. Favourites are saved in this browser.
+
+Stories on `/real-publishers/` open with a full-height video or photo. The Daily Mail, The Sun and The Times reuse clips from their own folders in `videos/` across the existing video slots. The web build serves the browser-ready MP4s from each folder’s `web/` subfolder. The Guardian and Good Housekeeping use photo covers.
+
+Swipe right or choose **Read story** for the article. The same video plays in Discover and is available with playback controls above the article headline. Swipe left in the article, choose **Back to video**, or tap the photo thumbnail to return to the media view. Swipe up or down on the media view to move between stories. Full-height videos start muted when browser settings allow it and keep the story photo visible if playback is unavailable.
 
 ## Editorial workflow
 

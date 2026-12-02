@@ -1,7 +1,9 @@
 <script lang="ts">
   import { previewVideo } from '../readerMedia';
-  let { url, title }: { url: string; title: string } = $props();
+  let { url, title, paused = false }: { url: string; title: string; paused?: boolean } = $props();
   let video = $derived(previewVideo(url));
+  let player = $state<HTMLVideoElement>();
+  $effect(() => { if (paused) player?.pause(); });
 </script>
 
 {#if video?.type === 'embed'}
@@ -9,7 +11,7 @@
 {:else if video?.type === 'file'}
   <!-- The uploaded video URL does not currently have a caption-track field. -->
   <!-- svelte-ignore a11y_media_has_caption -->
-  <video class="cms-story-video" src={video.url} controls playsinline preload="metadata"></video>
+  <video bind:this={player} class="cms-story-video" src={video.url} aria-label={title} controls playsinline preload="metadata"></video>
 {:else if video}
   <a class="cms-video-link" href={video.url} target="_blank" rel="noopener noreferrer">Watch video ↗</a>
 {/if}

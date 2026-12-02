@@ -33,6 +33,8 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Video playback and seeking depend on partial responses from the host.
+  if (request.destination === 'video' || url.pathname.endsWith('.mp4')) return;
   // Editorial pages and APIs must never enter the reader's offline cache.
   if (/^\/(admin|api|preview|_next)(\/|$)/.test(url.pathname)) return;
 
