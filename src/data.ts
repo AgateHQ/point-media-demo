@@ -38,6 +38,14 @@ export interface Publication {
   logoUrl?: string;
   mastheadLogoUrl?: string;
   iconUrl?: string;
+  typography?: {
+    masthead: string;
+    mastheadWeight?: number;
+    mastheadStyle?: 'italic';
+    headline: string;
+    headlineWeight?: number;
+    body: string;
+  };
   theme?: string;
   headerInk?: string;
 }
@@ -84,6 +92,9 @@ export const storySections:Record<string,string>={
   'edna-fun-run':'Running',
   'baking-show-complaints':'Entertainment',
   'deckchairs-number-one':'Music',
+  'good-housekeeping-meghan-cardigan':'Fashion',
+  'good-housekeeping-egg-free-breakfasts':'Recipes',
+  'good-housekeeping-princess-heal':'Royals',
   'night-market':'Food','rooftop-garden':'Lifestyle','cinema-club':'Culture','cafe-table':'Community',
   'repair-club':'Technology','quiet-phone':'Technology','borrow-a-bike':'Technology','family-archive':'Technology',
   'floodlit-fridays':'Football','away-day':'Football','first-five-k':'Running','kit-room':'Sport',

@@ -126,7 +126,14 @@ function restore(): State {
   return fresh();
 }
 
+const directPublication = !readerContext.edition && publications.find(publication => publication.id === window.location.pathname.split('/')[1]);
+if (directPublication) readerContext.publicationId = directPublication.id;
 const restored = restore();
+if (directPublication && restored.publication !== directPublication.id) {
+  restored.publication = directPublication.id;
+  restored.position = 0;
+  restored.screen = 'reader';
+}
 if (readerContext.edition?.mode === 'publication') {
   const articleId = new URLSearchParams(window.location.search).get('article');
   const index = readerContext.edition.articles.findIndex(article => article.id === articleId);
@@ -310,6 +317,14 @@ export function openStory(id: string, publicationId = demo.data.publication, clo
     mark(readArticle);
   }, direction, animate);
 }
+export async function readStory(id: string) {
+  const publicationId = demo.data.publication;
+  await openStory(id, publicationId, true, true);
+  if (!demo.sheet && demo.data.publication === publicationId && demo.data.screen === 'reader'
+    && !isPartnerMoment() && getStories()[storyIndex()]?.id === id) {
+    document.querySelector<HTMLElement>('.article-page h1')?.focus({ preventScroll: true });
+  }
+}
 export function persist() {
   if (readerContext.preview?.live) return;
   const json = JSON.stringify(demo.data);
@@ -325,6 +340,10 @@ export function toggleFavouritePublication(id: string) {
 }
 export function mark(readArticle = false) {
   demo.storyView = { text: readArticle, scroll: 0 };
+  if (directPublication && window.location.pathname.split('/')[1] !== demo.data.publication) {
+    const { search, hash } = window.location;
+    window.history.replaceState(window.history.state, '', `/${demo.data.publication}${search}${hash}`);
+  }
   if (demo.data.screen === 'reader' && !isPartnerMoment()) {
     const id = getStories()[storyIndex()]?.id;
     if (id && !pubVisited().includes(id)) {

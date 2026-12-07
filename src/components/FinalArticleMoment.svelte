@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { getStories, move, openSheet, pubCollected, pubVisited } from '../demo.svelte';
+  import { getStories, move, openSheet, pubCollected, pubVisited, readStory } from '../demo.svelte';
   import Icon from './Icon.svelte';
 
   let { storyId, collected }: { storyId: string; collected: boolean } = $props();
@@ -42,12 +42,14 @@
 
   <ol class="final-cards" style:--final-columns={total > 8 ? Math.ceil(total / 2) : total} aria-label={`${collectedCount} of ${total} story cards collected`}>
     {#each stories as story, i (story.id)}
-      <li class:card-earned={collectedIds.includes(story.id)} class:card-last={i === total - 1}
-        aria-label={`Story ${i + 1}: ${collectedIds.includes(story.id) ? 'collected' : 'not collected'}`}>
-        <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-        {#if collectedIds.includes(story.id)}
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3.5 8 3 3 6-6" /></svg>
-        {/if}
+      {@const earned = collectedIds.includes(story.id)}
+      <li>
+        <button type="button" class:card-earned={earned} class:card-last={i === total - 1} onclick={() => readStory(story.id)}
+          aria-current={i === total - 1 ? 'step' : undefined}
+          aria-label={`Story ${i + 1}: ${story.title.replace(/\n/g, ' ')}${earned ? ' (collected)' : ''}`}>
+          <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          {#if earned}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3.5 8 3 3 6-6" /></svg>{/if}
+        </button>
       </li>
     {/each}
   </ol>
@@ -107,11 +109,10 @@
   .final-copy h2 { margin: 0; color: var(--edition-ink); font-family: var(--article-title-font, 'Manrope', sans-serif); font-size: clamp(2.15rem, 6cqi, 3.25rem); font-weight: 800; line-height: 1.02; letter-spacing: -.04em; text-wrap: balance; }
   .final-copy p { margin: 13px 0 0; color: color-mix(in srgb, var(--edition-ink) 73%, var(--edition-bg)); font-family: 'DM Sans', sans-serif; font-size: .875rem; line-height: 1.65; }
   .final-cards { display: grid; grid-template-columns: repeat(var(--final-columns), minmax(0, 1fr)); gap: 7px; margin: 0; padding: 20px 0; border-top: 1px solid color-mix(in srgb, var(--publication-brand) 18%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--publication-brand) 18%, transparent); list-style: none; }
-  .final-cards li { position: relative; display: grid; place-items: center; min-width: 0; height: 38px; border: 1px solid color-mix(in srgb, var(--publication-brand) 24%, transparent); border-top: 3px solid color-mix(in srgb, var(--publication-brand) 45%, transparent); border-radius: 2px; color: color-mix(in srgb, var(--edition-ink) 52%, var(--edition-bg)); font-family: 'Manrope', sans-serif; font-size: .625rem; font-weight: 800; font-variant-numeric: tabular-nums; transition: color var(--motion-duration-standard) var(--motion-ease-standard), background var(--motion-duration-standard) var(--motion-ease-standard), border-color var(--motion-duration-standard) var(--motion-ease-standard); }
-  .final-cards svg { position: absolute; width: 15px; height: 15px; opacity: 0; transform: scale(.75); }
+  .final-cards button { display: grid; align-content: center; justify-items: center; width: 100%; min-height: 38px; padding: 2px; border: 1px solid color-mix(in srgb, var(--publication-brand) 24%, transparent); border-top: 3px solid color-mix(in srgb, var(--publication-brand) 45%, transparent); border-radius: 2px; color: color-mix(in srgb, var(--edition-ink) 70%, var(--edition-bg)); background: transparent; font-family: 'Manrope', sans-serif; font-size: .6875rem; font-weight: 800; font-variant-numeric: tabular-nums; transition: color var(--motion-duration-standard) var(--motion-ease-standard), background var(--motion-duration-standard) var(--motion-ease-standard), border-color var(--motion-duration-standard) var(--motion-ease-standard); }
+  .final-cards svg { width: 12px; height: 12px; }
   .final-cards .card-earned { color: #fff; background: var(--publication-brand); border-color: var(--publication-brand); }
-  .final-cards .card-earned>span { opacity: 0; }
-  .final-cards .card-earned svg { opacity: 1; transform: scale(1); transition: opacity var(--motion-duration-standard) var(--motion-ease-standard), transform var(--motion-duration-standard) var(--motion-ease-enter); }
+  .final-cards button:focus-visible { outline-color: var(--publication-brand); }
   .final-cards .card-last { box-shadow: 0 0 0 3px color-mix(in srgb, var(--publication-brand) 9%, transparent); }
   .final-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; margin-top: 24px; }
   .final-complete { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 52px; padding: 14px 17px; border-radius: 3px; color: #fff; background: var(--publication-brand); font-size: .875rem; font-weight: 700; text-align: left; }
@@ -134,7 +135,7 @@
     .final-number strong { font-size: 2rem; }
     .final-copy h2 { font-size: 2.2rem; }
     .final-cards { gap: 4px; }
-    .final-cards li { height: 33px; font-size: .5625rem; }
+    .final-cards button { min-height: 33px; }
     .final-actions { grid-template-columns: 1fr; gap: 5px; }
     .final-set { justify-self: start; }
   }
@@ -145,7 +146,7 @@
   }
   @media (max-width: 600px) { .final-moment { margin-top: 32px; padding: 22px 20px; } }
   @media (prefers-reduced-motion: reduce) {
-    .final-cards li, .final-cards svg { transition: none; }
+    .final-cards button { transition: none; }
     .final-celebrate .final-number, .final-celebrate .final-copy h2, .final-celebrate .final-complete { animation: none; }
   }
 </style>

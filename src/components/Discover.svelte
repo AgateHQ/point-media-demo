@@ -90,6 +90,10 @@
   }
   function enterPublication(edition: DiscoverPublication) {
     if (outgoing) return;
+    if (edition.publication.id === demo.data.publication) {
+      onclose();
+      return;
+    }
     resetDrag();
     outgoing = 'opening';
     onenter({ story: edition.lead, publication: edition.publication, href: edition.href }, 'up');
@@ -195,7 +199,9 @@
   </div>
 </div>
 {#if showingShelf}
-  <PublicationBookshelf editions={shelfEditions} favourites={view === 'favourites'} disabled={!!outgoing} onselect={enterPublication} />
+  {#key view}
+    <PublicationBookshelf editions={shelfEditions} favourites={view === 'favourites'} disabled={!!outgoing} onselect={enterPublication} />
+  {/key}
 {:else}
 <div class="discover-deck" aria-live="polite" use:gestures>
   {#each articles as { story, publication: p, href }, i (`${href || story.id}:${i}`)}
@@ -206,7 +212,8 @@
       {@const video = discoverVideo({ story, publication: p })}
       <article class={`discover-card ${activeCard ? outgoing : ''}`} class:active={activeCard} class:dragging={activeCard && dragging}
         data-pub={p.id} data-story-id={story.id} data-media={video ? 'video' : 'image'} aria-hidden={!activeCard}
-        style={`--rel:${rel};--abs-rel:${Math.abs(rel)};--pub-accent:${p.brand};--pub-button-accent:${p.accent};--pub-bg:${p.color};--pub-ink:${p.ink};--pub-brand-ink:${p.brandInk};z-index:${activeCard ? 10 : 4};--drag-x:${activeCard ? dragX : 0}px;--drag-y:${activeCard ? dragY : 0}px;--drag-rotate:${activeCard ? dragRotate : 0}deg`}>
+        style={`--rel:${rel};--abs-rel:${Math.abs(rel)};--pub-accent:${p.brand};--pub-button-accent:${p.accent};--pub-bg:${p.color};--pub-ink:${p.ink};--pub-brand-ink:${p.brandInk};z-index:${activeCard ? 10 : 4};--drag-x:${activeCard ? dragX : 0}px;--drag-y:${activeCard ? dragY : 0}px;--drag-rotate:${activeCard ? dragRotate : 0}deg`}
+        style:--publication-headline={p.typography?.headline} style:--publication-headline-weight={p.typography ? p.typography.headlineWeight ?? 700 : undefined}>
         {#if video?.type !== 'youtube' && story.image}<ResponsiveImage class="discover-card-image" image={story.image} alt="" sizes="(max-width: 430px) calc(100vw - 30px), 400px" priority={activeCard ? 'high' : 'low'} />{/if}
         {#if video && activeCard}<BackgroundVideo source={video} title={`Video background for ${title}`} kind="discover" />{/if}
         <div class="discover-card-shade"></div>

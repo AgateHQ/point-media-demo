@@ -1,9 +1,10 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { demo, getStories, pubVisited, pubCollected, halfwayProgress, storyIndex, isPartnerMoment } from '../demo.svelte';
+  import { demo, getStories, pubVisited, pubCollected, halfwayProgress, storyIndex, isPartnerMoment, readStory } from '../demo.svelte';
   import { prefersReducedMotion } from '../motion';
 
   let stories = $derived(getStories());
+  let columns = $derived(stories.length > 8 ? Math.min(8, Math.ceil(stories.length / 2)) : stories.length);
   let visited = $derived(pubVisited());
   let collected = $derived(pubCollected());
   let earnedStoryId = $state('');
@@ -62,21 +63,23 @@
   </div>
 
   <div class="journey-map">
-    <div class="journey-stories" style:grid-template-columns={`repeat(${stories.length}, minmax(0, 1fr))`} role="progressbar" aria-label="Article position in today’s edition"
-      aria-valuemin="0" aria-valuemax={stories.length} aria-valuenow={Math.min(current, stories.length)} aria-valuetext={announcement}>
+    <nav class="journey-stories" style:--journey-columns={columns} aria-label="Jump to a story">
       {#each stories as story, i (story.id)}
-        <span class="journey-step" class:journey-current={!complete && !partner && i + 1 === current}
-          class:journey-seen={visited.includes(story.id)} class:journey-collected={collected.includes(story.id)}
-          class:journey-earned-now={earnedStoryId === story.id} class:journey-finished={complete} aria-hidden="true">
-          <span class="journey-step-number">
-            {#if collected.includes(story.id)}
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 8 2.5 2.5L12 5" /></svg>
-            {:else}{i + 1}{/if}
+        {@const active = !complete && !partner && i + 1 === current}
+        {@const earned = collected.includes(story.id)}
+        <button type="button" class="journey-step" onclick={() => readStory(story.id)}
+          class:journey-current={active} class:journey-seen={visited.includes(story.id)} class:journey-collected={earned}
+          class:journey-earned-now={earnedStoryId === story.id} class:journey-finished={complete}
+          aria-current={active ? 'step' : undefined}
+          aria-label={`Story ${i + 1}: ${story.title.replace(/\n/g, ' ')}${earned ? ' (collected)' : ''}`}>
+          <span class="journey-step-number" aria-hidden="true">
+            {i + 1}
+            {#if earned}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 8 2.5 2.5L12 5" /></svg>{/if}
           </span>
-          <span class="journey-step-track"></span>
-        </span>
+          <span class="journey-step-track" aria-hidden="true"></span>
+        </button>
       {/each}
-    </div>
+    </nav>
     <div class="journey-bonus" aria-label={complete ? `Bonus article ${stories.length + 1} unlocked` : `Bonus preview after article ${stories.length}`}>
       <span class="journey-bonus-marker" aria-hidden="true">
         {#if complete}{stories.length + 1}{:else}<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m10 3 1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8Z" /></svg>{/if}
@@ -120,9 +123,12 @@
   .journey-denominator strong { font-weight: 600; }
 
   .journey-map { display: flex; align-items: center; gap: 13px; }
-  .journey-stories { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; flex: 1; min-width: 0; }
-  .journey-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .journey-stories { display: grid; grid-template-columns: repeat(var(--journey-columns), minmax(0, 1fr)); gap: 5px; flex: 1; min-width: 0; max-height: 7.5rem; overflow-y: auto; padding: 2px; }
+  .journey-step { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 36px; padding: 3px 0; background: transparent; border-radius: 4px; }
+  .journey-step:focus-visible { outline: 2px solid var(--publication-brand); outline-offset: -2px; }
+  .journey-step:hover .journey-step-number { border-color: var(--publication-brand); }
   .journey-step-number {
+    position: relative;
     display: grid;
     place-items: center;
     width: 24px;
@@ -131,11 +137,11 @@
     border-radius: 50%;
     color: var(--journey-quiet);
     font-size: .75rem;
-    font-weight: 600;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
     transition: color var(--motion-duration-quick) var(--motion-ease-standard), background var(--motion-duration-quick) var(--motion-ease-standard), border-color var(--motion-duration-quick) var(--motion-ease-standard);
   }
-  .journey-step-number svg { width: 16px; height: 16px; }
+  .journey-step-number svg { position: absolute; inset: -3px -4px auto auto; width: 13px; height: 13px; color: #fff; background: var(--publication-brand); border: 1px solid var(--edition-bg); border-radius: 50%; }
   .journey-step-track { position: relative; width: 100%; height: 3px; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--edition-ink) 14%, transparent); transition: background var(--motion-duration-standard) var(--motion-ease-standard); }
   .journey-step-track::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, transparent, color-mix(in srgb, #fff 82%, var(--publication-brand)) 48%, transparent); opacity: 0; transform: translateX(-140%); }
   .journey-seen .journey-step-number { color: var(--publication-brand); }
@@ -191,11 +197,15 @@
     .journey-eyebrow { font-size: .75rem; letter-spacing: .07em; }
   }
 
-  @container edition-journey (max-width: 14rem) {
+  @container edition-journey (max-width: 20rem) {
     .journey-map { flex-wrap: wrap; gap: 14px; }
     .journey-stories { flex-basis: 100%; }
     .journey-bonus { flex: 1; flex-direction: row; justify-content: flex-end; gap: 8px; border-left: 0; padding-left: 0; }
     .journey-bonus-marker { flex-shrink: 0; }
+  }
+
+  @container edition-journey (max-width: 15rem) {
+    .journey-stories { grid-template-columns: repeat(auto-fit, minmax(1.75rem, 1fr)); }
   }
 
   @media (prefers-reduced-motion: reduce) {

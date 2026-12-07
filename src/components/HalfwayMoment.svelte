@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { demo, halfwayProgress, move, openSheet } from '../demo.svelte';
+  import { demo, halfwayProgress, move, openSheet, readStory } from '../demo.svelte';
   import { storySections } from '../data';
   import { prefersReducedMotion } from '../motion';
   import Icon from './Icon.svelte';
@@ -59,11 +59,12 @@
     <span>{progress.reached ? 'First half, collected' : `Your first ${progress.target} ${progress.target === 1 ? 'story' : 'stories'}`}</span>
     <div class="halfway-stamps">
       {#each progress.firstHalf as story, i (story.id)}
-        <span class="halfway-stamp" class:stamp-earned={progress.collected.includes(story.id)}
-          aria-label={`Story ${i + 1}: ${progress.collected.includes(story.id) ? 'collected' : 'not yet collected'}`}>
+        <button type="button" class="halfway-stamp" class:stamp-earned={progress.collected.includes(story.id)} onclick={() => readStory(story.id)}
+          aria-current={i === progress.target - 1 ? 'step' : undefined}
+          aria-label={`Story ${i + 1}: ${story.title.replace(/\n/g, ' ')}${progress.collected.includes(story.id) ? ' (collected)' : ''}`}>
           <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           {#if progress.collected.includes(story.id)}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3.5 8 3 3 6-6" /></svg>{/if}
-        </span>
+        </button>
       {/each}
     </div>
   </div>
@@ -72,7 +73,12 @@
     <span class="halfway-next-label">In the second half</span>
     <ol>
       {#each progress.secondHalf as story, i (story.id)}
-        <li><span>{String(progress.target + i + 1).padStart(2, '0')}</span><strong>{storySections[story.id] || 'News'}</strong></li>
+        {@const number = progress.target + i + 1}
+        <li>
+          <button type="button" class="halfway-topic" onclick={() => readStory(story.id)} aria-label={`Story ${number}: ${story.title.replace(/\n/g, ' ')}`}>
+            <span>{String(number).padStart(2, '0')}</span><strong>{storySections[story.id] || 'News'}</strong>
+          </button>
+        </li>
       {/each}
     </ol>
   </div>
@@ -125,9 +131,12 @@
   .stamp-earned { color: #fff; background: var(--publication-brand); border-color: var(--publication-brand); }
   .halfway-next { padding-top: 21px; }
   .halfway-next ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 13px 0 0; padding: 0; list-style: none; }
-  .halfway-next li { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding-left: 11px; border-left: 1px solid color-mix(in srgb, var(--publication-brand) 25%, transparent); }
-  .halfway-next li>span { color: color-mix(in srgb, var(--edition-ink) 52%, var(--edition-bg)); font-size: .625rem; font-variant-numeric: tabular-nums; }
-  .halfway-next li>strong { color: var(--edition-ink); font-family: 'DM Sans', sans-serif; font-size: .8125rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+  .halfway-next li { min-width: 0; }
+  .halfway-topic { display: flex; flex-direction: column; width: 100%; min-height: 40px; gap: 5px; padding: 0 0 0 11px; border-left: 1px solid color-mix(in srgb, var(--publication-brand) 25%, transparent); background: transparent; text-align: left; }
+  .halfway-topic>span { color: var(--publication-brand); font-size: .6875rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .halfway-topic>strong { color: var(--edition-ink); font-family: 'DM Sans', sans-serif; font-size: .8125rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+  .halfway-topic:hover>strong { text-decoration: underline; }
+  .halfway-stamp:focus-visible, .halfway-topic:focus-visible { outline-color: var(--publication-brand); }
   .halfway-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-top: 25px; min-height: 48px; }
   .halfway-continue { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 48px; padding: 13px 16px; flex: 1 1 14rem; border-radius: 3px; background: var(--publication-brand); color: #fff; font-size: .8125rem; font-weight: 700; line-height: 1.4; text-align: left; }
   .halfway-continue :global(svg) { width: 17px; height: 17px; }

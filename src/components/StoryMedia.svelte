@@ -29,7 +29,7 @@
   });
 </script>
 
-<section class="story-media" aria-labelledby="story-media-title" data-story-id={story.id}>
+<section class="story-media" class:branded={!!publication.typography} aria-labelledby="story-media-title" data-story-id={story.id}>
   <div class="story-media-surface">
     <ResponsiveImage class="story-media-photo" image={story.image} alt={story.imageAlt || title}
       sizes="(max-height: 700px) 640px, 960px" priority="high" />
@@ -47,7 +47,7 @@
       {/each}
     </div>
     <div class="story-media-meta">
-      <span>{index + 1} of {total}</span>
+      <span>{index + 1} of {total}{publication.typography ? ' · Demo edition' : ''}</span>
       <div class="story-media-actions">
         {#if source}
           <button class="story-media-icon" type="button"
@@ -158,7 +158,9 @@
   }
   .story-media h1 {
     margin: 12px 0 20px;
+    font-family: var(--publication-headline, 'Manrope', sans-serif);
     font-size: clamp(1.875rem, 10cqw, 2.875rem);
+    font-weight: var(--publication-headline-weight, 800);
     line-height: 1.06;
     letter-spacing: -.045em;
     text-wrap: balance;
@@ -167,6 +169,7 @@
   }
   .story-media h1:focus { outline: none; }
   .story-media-read { flex: 1; padding: 8px 12px; color: #131712; background: #fff; font-size: 1rem; font-weight: 800; }
+  .branded .story-media-read { color: var(--publication-brand-ink); background: var(--publication-accent); }
   .story-media-hint { margin: 10px 0 0; color: #fff; font-size: .875rem; text-align: center; }
   @media (pointer: fine) { .story-media-hint { display: none; } }
 </style>

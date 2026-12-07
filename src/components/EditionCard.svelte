@@ -76,7 +76,7 @@
   .card-photo-stamp svg { width: 20px; height: 20px; }
   .card-mini-copy { padding: 13px 14px 18px; flex: 1; }
   .card-mini-copy>span { color: var(--publication-brand); font-size: .6875rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
-  .card-mini-copy h3 { margin: 7px 0 0; color: var(--edition-ink); font-family: var(--article-title-font, 'Manrope', sans-serif); font-size: 1.125rem; font-weight: 800; line-height: 1.16; letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
+  .card-mini-copy h3 { margin: 7px 0 0; color: var(--edition-ink); font-family: var(--article-title-font, 'Manrope', sans-serif); font-size: 1.125rem; font-weight: var(--publication-headline-weight, 800); line-height: 1.16; letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
   .card-compact { display: flex; flex-direction: column; height: 100%; box-shadow: 3px 3px 0 color-mix(in srgb, var(--publication-brand) 7%, transparent); }
   .card-compact .card-edition-line { padding: 10px 14px; gap: 7px; }
   .card-compact .card-series { font-size: .5625rem; letter-spacing: .07em; }

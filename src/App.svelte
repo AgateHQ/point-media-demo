@@ -94,7 +94,10 @@
 
 <svelte:window onkeydown={keydown} />
 {#if readerContext.preview}<PreviewTools />{/if}
-<div class={`publication-shell publication-shell-${pub.theme || pub.id}`} class:cms-publication={!!pub.theme} class:article-layout={demo.data.screen === 'reader' && !isPartnerMoment()} class:story-media-open={showingMedia} style={`--publication-bg:${pub.color};--publication-ink:${pub.ink};--publication-brand:${pub.brand};--publication-accent:${pub.accent};--publication-brand-ink:${pub.brandInk};--shell-canvas:${pub.canvas};--shell-header:${pub.header};--shell-ink:${pub.headerInk || '#ffffff'};--edition-bg:${pub.color};--edition-ink:${pub.ink}`} use:readerGestures={storySwipe}>
+<div class={`publication-shell publication-shell-${pub.theme || pub.id}`} class:cms-publication={!!pub.theme} class:article-layout={demo.data.screen === 'reader' && !isPartnerMoment()} class:story-media-open={showingMedia}
+  style={`--publication-bg:${pub.color};--publication-ink:${pub.ink};--publication-brand:${pub.brand};--publication-accent:${pub.accent};--publication-brand-ink:${pub.brandInk};--shell-canvas:${pub.canvas};--shell-header:${pub.header};--shell-ink:${pub.headerInk || '#ffffff'};--edition-bg:${pub.color};--edition-ink:${pub.ink}`}
+  style:--publication-headline={pub.typography?.headline} style:--publication-headline-weight={pub.typography ? pub.typography.headlineWeight ?? 700 : undefined}
+  style:--publication-body={pub.typography?.body} use:readerGestures={storySwipe}>
   <Header />
   <main class="stage">
     <section class={`reader publication-${pub.theme || pub.id}`} class:paper-edition={paper} aria-label="Daily edition">
