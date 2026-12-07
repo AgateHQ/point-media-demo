@@ -13,19 +13,21 @@ The static demo runs at http://localhost:5173. The database-backed publication d
 
 `npm run dev:web` and `npm run dev:cms` start either app independently. SQLite is created automatically in `cms/data/payload.db`; uploaded files are stored in `cms/media/`. Both survive restarts and are ignored by Git.
 
-The static reader also serves `/real-publishers/` in development and in the web build. **Discover → Bookshelf** lists 24 publication editions. Daily Mail, The Guardian, The Sun, The Times and Good Housekeeping use supplied logos. The North American and Nine Publishing editions use text mastheads, publisher-inspired palettes and open-licensed typefaces. Their stories come from the fictional demo catalogue. The wallet, reading progress and newsletter choices are stored separately from the root demo. See the [logo sources](public/publisher-logos/SOURCES.md) and [Nine brand references](https://www.nineforbrands.com.au/branding/).
+The static reader also serves `/real-publishers/` in development and in the web build. **Discover → Bookshelf** lists 24 publication editions. Daily Mail, The Guardian, The Sun, The Times and Good Housekeeping use supplied logos. The North American and Nine Publishing editions use text mastheads and publisher-inspired palettes. Their stories come from the fictional demo catalogue. The wallet, reading progress and newsletter choices are stored separately from the root demo. See the [logo sources](public/publisher-logos/SOURCES.md) and [Nine brand references](https://www.nineforbrands.com.au/branding/).
+
+The [UK publisher catalogue](src/realPublisherCatalog.ts) and [international publisher catalogue](src/internationalPublishers.ts) assign headline, body and interface fonts. The browser uses the requested custom families when installed locally, with system fonts and open webfonts as fallbacks. To serve a licensed webfont to all readers, add an `@font-face` declaration using its family name from the catalogue. The demo has no New York Times supplement edition for NYT Karnak.
 
 Open `/publishers/` for a plain list of direct links to every static edition, including `/the-sun`, `/daily-mail` and `/the-scoop`. These demo routes work on the Vite server and in the static build. `/publications` is the CMS directory.
 
 The Sun and Good Housekeeping editions each open with three Axate summaries of published reporting, followed by fictional demo stories. The summaries link to their sources and show the photo credits and Creative Commons licences in the article.
 
-Swipe sideways in the Bookshelf or use the arrows to browse. The publication you are reading appears first and is labelled **Current edition**. Select it to return to where you were reading.
+The Bookshelf opens over the reader. Swipe sideways or use the arrows to browse, and choose **Articles** to return to Discover. The publication you are reading appears first and is labelled **Current edition**. Select it to return to where you were reading.
 
 On `/real-publishers/`, tap the heart in an article to save or remove its publisher. **Discover → Favourites** opens the saved publishers and lets you jump to their editions. Favourites are saved in this browser.
 
 Stories on `/real-publishers/` open with a full-height video or photo. The Daily Mail, The Sun and The Times reuse clips from their own folders in `videos/` across the existing video slots. The web build serves the browser-ready MP4s from each folder’s `web/` subfolder. The Guardian and Good Housekeeping use photo covers.
 
-Swipe right or choose **Read story** for the article. Tap a number in **Today’s journey** to jump directly to that article. The same video plays in Discover and is available with playback controls above the article headline. Swipe left in the article, choose **Back to video**, or tap the photo thumbnail to return to the media view. Swipe up or down on the media view to move between stories. Full-height videos start muted when browser settings allow it and keep the story photo visible if playback is unavailable.
+Swipe right or choose **Read story** for the article. Tap a number in **Today’s journey** to jump directly to that article. Swipe across the number row when it extends past the screen. The same video plays in Discover and is available with playback controls above the article headline. Swipe left in the article, choose **Back to video**, or tap the photo thumbnail to return to the media view. Swipe up or down on the media view to move between stories. Full-height videos start muted when browser settings allow it and keep the story photo visible if playback is unavailable.
 
 ## Editorial workflow
 

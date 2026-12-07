@@ -11,7 +11,9 @@
     : ['evening-lantern', 'northgate-ledger'].includes(theme) ? "Georgia, 'Times New Roman', serif" : "'Manrope', sans-serif");
 </script>
 
-<section class="edition-collection" style:--article-title-font={headlineFont}>
+<section class="edition-collection" style:--article-title-font={pub.typography?.headline ?? headlineFont}
+  style:--publication-headline-weight={pub.typography ? pub.typography.headlineWeight ?? 700 : undefined}
+  style:--publication-ui={pub.typography?.ui}>
   <header class="collection-heading">
     <div><span class="collection-eyebrow">{pub.name} · The daily set</span><h2>Your stories.<br />Your collection.</h2></div>
     <div class="collection-tally" aria-label={`${count} of ${stories.length} cards collected`}><strong>{count}</strong><span>of {stories.length}<br />collected</span></div>
@@ -34,6 +36,7 @@
   :global(dialog.collection-sheet) { inset: 32px 0 auto; width: min(800px, calc(100% - 40px)); max-width: none; max-height: calc(100svh - 64px); margin: 0 auto; padding: 36px 30px 24px; overflow-y: auto; overscroll-behavior: contain; color: var(--edition-ink); background: var(--edition-bg); border: 1px solid color-mix(in srgb, var(--publication-brand) 20%, transparent); border-radius: 10px; }
   :global(.collection-sheet .sheet-handle) { display: none; }
   :global(.collection-sheet .close) { color: var(--edition-ink); top: 12px; right: 14px; }
+  .edition-collection { font-family: var(--publication-ui, inherit); }
   .collection-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; }
   .collection-heading>div:first-child { min-width: 0; }
   .collection-eyebrow { color: var(--publication-brand); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }

@@ -2,13 +2,15 @@
   import { onMount } from 'svelte';
   import { demo, currentPub, unlockedEditionCount, openStory, selectPublication, topup, reset, isIos, isSafari, notify, partnerMomentEnabled } from '../demo.svelte';
   import { publications, money } from '../data';
-  import type { DiscoverArticle } from '../discover';
+  import type { DiscoverArticle, DiscoverView } from '../discover';
   import { motionDelay, reducedMotionPreference } from '../motion';
   import Icon from './Icon.svelte';
   import PublicationLogo from './PublicationLogo.svelte';
   import EditionCollection from './EditionCollection.svelte';
   let pub = $derived(currentPub());
   let Discover = $state.raw<typeof import('./Discover.svelte').default | null>(null);
+  let discoverView = $state<DiscoverView>('articles');
+  let browsingPublications = $derived(demo.sheet === 'discover' && discoverView !== 'articles');
   let discoverLoading: Promise<void> | undefined;
   let sheet: HTMLDialogElement;
   let closing = $state(false);
@@ -16,7 +18,10 @@
   let slideToEdition = $state(false);
   let timer = 0;
   let unlockedCount = $derived(unlockedEditionCount());
-  let label = $derived(demo.sheet === 'discover' ? 'Discover articles' : demo.sheet === 'network' ? 'Choose a publication' : demo.sheet === 'collection' ? 'Your daily story collection' : demo.sheet === 'install' ? 'Install app instructions' : demo.sheet === 'wallet' ? 'Axate wallet' : 'Network title preview');
+  let label = $derived(browsingPublications ? discoverView === 'favourites' ? 'Favourite publishers' : 'Publication bookshelf'
+    : demo.sheet === 'discover' ? 'Discover articles' : demo.sheet === 'network' ? 'Choose a publication'
+    : demo.sheet === 'collection' ? 'Your daily story collection' : demo.sheet === 'install' ? 'Install app instructions'
+    : demo.sheet === 'wallet' ? 'Axate wallet' : 'Network title preview');
 
   $effect(() => {
     if (demo.sheet === 'discover' && !Discover && !discoverLoading) {
@@ -29,6 +34,7 @@
   });
 
   $effect(() => {
+    if (demo.sheet !== 'discover') discoverView = 'articles';
     if (demo.sheet) { if (!sheet.open) sheet.showModal(); }
     else {
       sheet.close();
@@ -64,6 +70,11 @@
       window.location.assign(article.href);
       return;
     }
+    if (browsingPublications) {
+      openStory(article.story.id, article.publication.id, false, readArticle);
+      close();
+      return;
+    }
     const delay = motionDelay(motion === 'up' ? 620 : 320);
     entering = delay > 0;
     slideToEdition = delay > 0 && motion === 'up';
@@ -89,10 +100,16 @@
   }
 </script>
 
-<dialog id="sheet" bind:this={sheet} use:events class={demo.sheet ? `${demo.sheet}-sheet` : ''} class:closing class:slide-to-edition={slideToEdition} aria-label={label}
+<dialog id="sheet" bind:this={sheet} use:events class={browsingPublications ? 'bookshelf-sheet' : demo.sheet ? `${demo.sheet}-sheet` : ''}
+  class:closing class:slide-to-edition={slideToEdition} aria-label={label}
   style={demo.sheet === 'collection' ? `--edition-bg:${pub.color};--edition-ink:${pub.ink};--publication-brand:${pub.brand}` : undefined}>
   {#if demo.sheet === 'discover'}
-    {#if Discover}<Discover onclose={close} onenter={enter} />{:else}<div class="discover-chrome"><span role="status">Loading…</span><button class="close" onclick={close} aria-label="Close discover">×</button></div>{/if}
+    {#if Discover}
+      {#if browsingPublications}<div class="sheet-handle" aria-hidden="true"></div>{/if}
+      <Discover bind:view={discoverView} {closing} onclose={close} onenter={enter} />
+    {:else}
+      <div class="discover-chrome"><span role="status">Loading…</span><button class="close" onclick={close} aria-label="Close discover">×</button></div>
+    {/if}
   {:else if demo.sheet}
     <div class="sheet-handle"></div><button class="close" onclick={close} aria-label="Close dialog">×</button>
     {#if demo.sheet === 'collection'}

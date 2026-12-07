@@ -25,7 +25,7 @@
 </aside>
 
 <style>
-  .newsletter-signup { margin: 32px 0; padding: 23px; border: 1px solid color-mix(in srgb, var(--publication-brand) 24%, transparent); border-top: 4px solid var(--publication-brand); border-radius: 3px; color: var(--edition-ink); background: color-mix(in srgb, var(--publication-brand) 5%, var(--edition-bg)); font-family: 'DM Sans', sans-serif; }
+  .newsletter-signup { margin: 32px 0; padding: 23px; border: 1px solid color-mix(in srgb, var(--publication-brand) 24%, transparent); border-top: 4px solid var(--publication-brand); border-radius: 3px; color: var(--edition-ink); background: color-mix(in srgb, var(--publication-brand) 5%, var(--edition-bg)); font-family: var(--publication-ui, 'DM Sans', sans-serif); }
   .newsletter-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 17px; color: var(--publication-brand); }
   .newsletter-icon { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border: 1px solid color-mix(in srgb, var(--publication-brand) 28%, transparent); border-radius: 50%; }
   .newsletter-icon svg { width: 18px; height: 18px; }

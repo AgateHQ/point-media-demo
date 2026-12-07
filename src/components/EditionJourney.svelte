@@ -4,7 +4,7 @@
   import { prefersReducedMotion } from '../motion';
 
   let stories = $derived(getStories());
-  let columns = $derived(stories.length > 8 ? Math.min(8, Math.ceil(stories.length / 2)) : stories.length);
+  let storyRow = $state<HTMLElement>();
   let visited = $derived(pubVisited());
   let collected = $derived(pubCollected());
   let earnedStoryId = $state('');
@@ -22,6 +22,15 @@
     : atFinish ? 'The final story' : atMidpoint ? halfway.reached ? 'Halfway milestone reached' : 'The halfway chapter' : 'Your daily edition');
   let announcement = $derived(complete ? `Edition complete. ${stories.length} of ${stories.length} articles. Bonus preview unlocked.`
     : partner ? `Partner moment. ${opened} of ${stories.length} articles opened.` : `Article ${current} of ${stories.length}.`);
+
+  $effect(() => {
+    const activeStep = storyRow?.children.item(Math.min(current, stories.length) - 1);
+    if (!storyRow || !activeStep) return;
+    const row = storyRow.getBoundingClientRect();
+    const step = activeStep.getBoundingClientRect();
+    if (step.left < row.left) storyRow.scrollLeft += step.left - row.left;
+    else if (step.right > row.right) storyRow.scrollLeft += step.right - row.right;
+  });
 
   // Animate only progress earned while this edition is on screen. Restored sets and
   // publication changes should arrive complete rather than replaying old rewards.
@@ -49,7 +58,7 @@
   onDestroy(() => window.clearTimeout(earnedTimer));
 </script>
 
-<section class="edition-journey" class:journey-complete={complete} class:journey-partner={partner} class:journey-finish={atFinish} class:journey-long={stories.length > 8} aria-label="Edition journey">
+<section class="edition-journey" class:journey-complete={complete} class:journey-partner={partner} class:journey-finish={atFinish} aria-label="Edition journey">
   <div class="journey-heading">
     <div class="journey-title">
       <span class="journey-eyebrow">Today’s journey</span>
@@ -63,7 +72,7 @@
   </div>
 
   <div class="journey-map">
-    <nav class="journey-stories" style:--journey-columns={columns} aria-label="Jump to a story">
+    <nav class="journey-stories" bind:this={storyRow} aria-label="Jump to a story">
       {#each stories as story, i (story.id)}
         {@const active = !complete && !partner && i + 1 === current}
         {@const earned = collected.includes(story.id)}
@@ -80,7 +89,7 @@
         </button>
       {/each}
     </nav>
-    <div class="journey-bonus" aria-label={complete ? `Bonus article ${stories.length + 1} unlocked` : `Bonus preview after article ${stories.length}`}>
+    <div class="journey-bonus" role="group" aria-label={complete ? `Bonus article ${stories.length + 1} unlocked` : `Bonus preview after article ${stories.length}`}>
       <span class="journey-bonus-marker" aria-hidden="true">
         {#if complete}{stories.length + 1}{:else}<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m10 3 1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8Z" /></svg>{/if}
       </span>
@@ -122,8 +131,8 @@
   .journey-denominator { color: var(--journey-quiet); font-size: .875rem; white-space: nowrap; }
   .journey-denominator strong { font-weight: 600; }
 
-  .journey-map { display: flex; align-items: center; gap: 13px; }
-  .journey-stories { display: grid; grid-template-columns: repeat(var(--journey-columns), minmax(0, 1fr)); gap: 5px; flex: 1; min-width: 0; max-height: 7.5rem; overflow-y: auto; padding: 2px; }
+  .journey-map { display: flex; align-items: center; gap: 8px; }
+  .journey-stories { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(1.25rem, 1fr); gap: 3px; flex: 1; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--journey-quiet) transparent; padding: 2px 4px; }
   .journey-step { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 36px; padding: 3px 0; background: transparent; border-radius: 4px; }
   .journey-step:focus-visible { outline: 2px solid var(--publication-brand); outline-offset: -2px; }
   .journey-step:hover .journey-step-number { border-color: var(--publication-brand); }
@@ -131,8 +140,9 @@
     position: relative;
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
+    max-width: 100%;
     border: 1px solid transparent;
     border-radius: 50%;
     color: var(--journey-quiet);
@@ -175,7 +185,7 @@
     100% { opacity: 0; transform: translate(-50%, -50%) scale(1.55); }
   }
 
-  .journey-bonus { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 0 0 5.125rem; min-width: 0; padding-left: 12px; border-left: 1px solid color-mix(in srgb, var(--publication-brand) 20%, transparent); }
+  .journey-bonus { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: none; padding-left: 8px; border-left: 1px solid color-mix(in srgb, var(--publication-brand) 20%, transparent); }
   .journey-bonus-marker { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--publication-brand) 45%, transparent); color: var(--publication-brand); font-size: .8125rem; font-weight: 800; transition: background var(--motion-duration-standard) var(--motion-ease-standard), color var(--motion-duration-standard) var(--motion-ease-standard), box-shadow var(--motion-duration-standard) var(--motion-ease-standard); }
   .journey-bonus-marker svg { width: 18px; height: 18px; }
   .journey-bonus-label { color: var(--journey-quiet); font-size: .75rem; line-height: 1.3; text-align: center; }
@@ -183,29 +193,16 @@
   .journey-complete .journey-bonus-label { color: var(--publication-brand); font-weight: 700; }
   .journey-finish .journey-caption { color: var(--publication-brand); font-weight: 700; }
   .journey-finish .journey-bonus-marker { border-style: solid; box-shadow: 0 0 0 4px color-mix(in srgb, var(--publication-brand) 8%, transparent); }
-  .journey-long .journey-map { flex-wrap: wrap; gap: 12px; }
-  .journey-long .journey-stories { flex-basis: 100%; }
-  .journey-long .journey-bonus { flex: 1; flex-direction: row; justify-content: flex-end; gap: 8px; border-left: 0; padding-left: 0; }
   .journey-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
   @media (max-width: 360px) {
     .edition-journey { padding-left: 16px; padding-right: 16px; }
-    .journey-map { gap: 8px; }
-    .journey-bonus { flex-basis: 4.375rem; padding-left: 8px; }
-    .journey-stories { gap: 3px; }
     .journey-step-number { width: 21px; height: 21px; font-size: .6875rem; }
     .journey-eyebrow { font-size: .75rem; letter-spacing: .07em; }
   }
 
-  @container edition-journey (max-width: 20rem) {
-    .journey-map { flex-wrap: wrap; gap: 14px; }
-    .journey-stories { flex-basis: 100%; }
-    .journey-bonus { flex: 1; flex-direction: row; justify-content: flex-end; gap: 8px; border-left: 0; padding-left: 0; }
-    .journey-bonus-marker { flex-shrink: 0; }
-  }
-
-  @container edition-journey (max-width: 15rem) {
-    .journey-stories { grid-template-columns: repeat(auto-fit, minmax(1.75rem, 1fr)); }
+  @container edition-journey (max-width: 23rem) {
+    .journey-bonus-label { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {

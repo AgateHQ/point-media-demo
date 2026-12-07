@@ -39,12 +39,15 @@ export interface Publication {
   mastheadLogoUrl?: string;
   iconUrl?: string;
   typography?: {
-    masthead: string;
+    masthead?: string;
     mastheadWeight?: number;
     mastheadStyle?: 'italic';
     headline: string;
     headlineWeight?: number;
+    coverHeadline?: string;
     body: string;
+    ui: string;
+    label?: string;
   };
   theme?: string;
   headerInk?: string;

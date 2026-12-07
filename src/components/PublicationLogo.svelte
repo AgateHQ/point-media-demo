@@ -8,7 +8,7 @@
   } = $props();
 </script>
 
-{#if publication.typography && !publication.logoUrl}
+{#if publication.typography?.masthead && !publication.logoUrl}
   <span class={`publication-logo publication-text-logo ${className}`} class:publication-text-icon={variant === 'icon'}
     style:font-family={publication.typography.masthead} style:font-weight={publication.typography.mastheadWeight ?? 700}
     style:font-style={publication.typography.mastheadStyle} style:--wordmark-accent={publication.brand}

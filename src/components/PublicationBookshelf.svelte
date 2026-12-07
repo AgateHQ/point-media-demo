@@ -84,11 +84,13 @@
         <li class="bookshelf-slot">
           <button type="button" class="bookshelf-publication" {disabled} onclick={() => onselect(edition)}
             aria-label={`Open ${p.name}, ${articleCount}`} aria-current={current ? 'true' : undefined}
-            style={`--book-brand:${p.brand};--book-paper:${p.color};--book-ink:${p.ink};--book-title-font:${p.typography?.headline ?? titleFont(p.id)}`}
+            style={`--book-brand:${p.brand};--book-paper:${p.color};--book-ink:${p.ink}`}
+            style:--book-title-font={p.typography?.coverHeadline ?? p.typography?.headline ?? titleFont(p.id)}
             style:--book-title-weight={p.typography ? p.typography.headlineWeight ?? 700 : 800}
+            style:--publication-ui={p.typography?.ui}
             style:--book-masthead={p.header} style:--book-masthead-ink={p.headerInk ?? '#fff'}>
             <span class="shelf-cover" aria-hidden="true">
-              <span class="shelf-masthead" class:text-masthead={!!p.typography && !p.logoUrl}><PublicationLogo publication={p} decorative /></span>
+              <span class="shelf-masthead" class:text-masthead={!!p.typography?.masthead && !p.logoUrl}><PublicationLogo publication={p} decorative /></span>
               <span class="shelf-photo">
                 {#if edition.lead.image}<ResponsiveImage class="shelf-image" image={edition.lead.image} alt="" sizes="246px" priority="low" loading="lazy" />{/if}
               </span>
@@ -108,29 +110,20 @@
 
 <style>
   .publication-bookshelf {
-    --shelf-gutter: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
-    position: absolute;
-    inset: 0;
     display: flex;
     flex-direction: column;
-    justify-content: safe center;
-    gap: 18px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding-block: max(76px, calc(env(safe-area-inset-top) + 60px)) max(26px, env(safe-area-inset-bottom));
-    background: radial-gradient(ellipse at 30% 10%, #fafafa, #eeeeed 75%);
-    color: #171717;
+    gap: 12px;
   }
   .bookshelf-heading { display: flex; justify-content: space-between; align-items: end; gap: 8px; padding-inline: var(--shelf-gutter); }
   .bookshelf-heading h2 { margin: 0; font: 800 clamp(1.5rem, 7vw, 2.125rem)/1.08 'Manrope', sans-serif; letter-spacing: -.045em; }
-  .bookshelf-heading p, .shelf-details { color: #555; font: 700 .8125rem/1.3 'DM Sans', sans-serif; }
+  .bookshelf-heading p, .shelf-details { color: #555; font: 700 .8125rem/1.3 var(--publication-ui, 'DM Sans', sans-serif); }
   .bookshelf-heading p { margin: 6px 0 0; }
   .bookshelf-controls { display: flex; flex: none; gap: 8px; }
   .bookshelf-controls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #0002; border-radius: 50%; background: #fff; color: #171717; }
   .bookshelf-controls button:disabled { opacity: .4; cursor: default; }
   .bookshelf-controls :global(svg) { width: 18px; height: 18px; }
   .bookshelf-previous :global(svg) { transform: rotate(180deg); }
-  .bookshelf-empty { max-width: 16rem; margin: 24px auto 0; text-align: center; color: #343434; }
+  .bookshelf-empty { max-width: 16rem; margin: 12px auto 20px; text-align: center; color: #343434; }
   .bookshelf-empty h3 { margin: 0 0 8px; font-size: 1.125rem; }
   .bookshelf-empty p { margin: 0; font-size: .9375rem; line-height: 1.5; }
   .bookshelf-track { display: flex; flex: none; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; margin: 0; padding: 6px var(--shelf-gutter) 16px; list-style: none; scroll-snap-type: x mandatory; scroll-padding-inline: var(--shelf-gutter); }
@@ -151,7 +144,7 @@
   .shelf-photo :global(.shelf-image) { display: block; width: 100%; height: 100%; object-fit: cover; }
   .shelf-cover-copy { display: block; flex: none; padding: 12px; }
   .shelf-cover-copy strong { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: var(--book-ink); font: var(--book-title-weight) clamp(.9375rem, 4vw, 1.1875rem)/1.15 var(--book-title-font); letter-spacing: -.025em; }
-  .shelf-name { display: block; margin-top: 12px; font: 800 1.0625rem/1.2 'Manrope', sans-serif; overflow-wrap: anywhere; }
+  .shelf-name { display: block; margin-top: 12px; font: 800 1.0625rem/1.2 var(--publication-ui, 'Manrope', sans-serif); overflow-wrap: anywhere; }
   .shelf-details { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 8px; margin-top: 6px; }
   .shelf-current { padding: 3px 7px; border-radius: 4px; background: var(--book-paper); color: var(--book-brand); border: 1px solid color-mix(in srgb, var(--book-brand) 25%, transparent); }
   @media (max-height: 540px) { .shelf-cover { aspect-ratio: 5 / 4; } }

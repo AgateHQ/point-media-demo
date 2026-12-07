@@ -12,6 +12,7 @@
   let index = $derived(storyIndex());
   let total = $derived(getStories().length);
   let title = $derived(story.title.replace(/\n/g, ' '));
+  let hasTextMasthead = $derived(!!publication.typography?.masthead && !publication.logoUrl);
   let source = $derived(discoverVideo({ story, publication }));
   let favourite = $derived(demo.data.favouritePublicationIds.includes(publication.id));
   let autoplay = $state(false);
@@ -29,7 +30,7 @@
   });
 </script>
 
-<section class="story-media" class:branded={!!publication.typography} aria-labelledby="story-media-title" data-story-id={story.id}>
+<section class="story-media" class:branded={hasTextMasthead} aria-labelledby="story-media-title" data-story-id={story.id}>
   <div class="story-media-surface">
     <ResponsiveImage class="story-media-photo" image={story.image} alt={story.imageAlt || title}
       sizes="(max-height: 700px) 640px, 960px" priority="high" />
@@ -47,7 +48,7 @@
       {/each}
     </div>
     <div class="story-media-meta">
-      <span>{index + 1} of {total}{publication.typography ? ' · Demo edition' : ''}</span>
+      <span>{index + 1} of {total}{hasTextMasthead ? ' · Demo edition' : ''}</span>
       <div class="story-media-actions">
         {#if source}
           <button class="story-media-icon" type="button"
@@ -153,6 +154,7 @@
     border-radius: 4px;
     color: #fff;
     background: var(--publication-brand);
+    font-family: var(--publication-label, inherit);
     font-size: .8125rem;
     font-weight: 800;
   }

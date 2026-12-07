@@ -1,23 +1,29 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { readerContext } from '../data';
   import { demo } from '../demo.svelte';
-  import { discoverPublications, discoverVideo, fetchDiscoverArticles, localDiscoverArticles, shuffleDiscoverArticles, type DiscoverArticle, type DiscoverPublication } from '../discover';
+  import { discoverPublications, discoverVideo, fetchDiscoverArticles, localDiscoverArticles, shuffleDiscoverArticles, type DiscoverArticle, type DiscoverPublication, type DiscoverView } from '../discover';
   import { motionDelay, prefersReducedMotion, reducedMotionPreference } from '../motion';
   import Icon from './Icon.svelte';
   import ResponsiveImage from './ResponsiveImage.svelte';
   import BackgroundVideo from './BackgroundVideo.svelte';
   import PublicationLogo from './PublicationLogo.svelte';
   import PublicationBookshelf from './PublicationBookshelf.svelte';
-  let { onclose, onenter }: { onclose: () => void; onenter: (article: DiscoverArticle, motion: 'down' | 'up', readArticle?: boolean) => void } = $props();
+  let { view = $bindable(), closing, onclose, onenter }: {
+    view: DiscoverView;
+    closing: boolean;
+    onclose: () => void;
+    onenter: (article: DiscoverArticle, motion: 'down' | 'up', readArticle?: boolean) => void;
+  } = $props();
   const localArticles = localDiscoverArticles();
   const publicReader = readerContext.edition?.mode === 'publication';
   const publisherFavourites = readerContext.variant === 'real-publishers';
   let articles = $state.raw(publicReader ? [] : shuffleDiscoverArticles(localArticles));
   let networkArticles = $state.raw<DiscoverArticle[]>([]);
   let editions = $derived(discoverPublications(networkArticles));
-  let view = $state<'articles' | 'bookshelf' | 'favourites'>('articles');
   let showingShelf = $derived(view !== 'articles');
+  let articlesButton = $state<HTMLButtonElement>();
+  let bookshelfButton = $state<HTMLButtonElement>();
   let shelfEditions = $derived(view === 'favourites'
     ? editions.filter(({ publication }) => demo.data.favouritePublicationIds.includes(publication.id))
     : editions);
@@ -83,10 +89,12 @@
     outgoing = motion === 'down' && !prefersReducedMotion() ? 'enter-article' : 'opening';
     onenter(active, motion, true);
   }
-  function showView(next: typeof view) {
-    if (outgoing) return;
+  async function showView(next: DiscoverView) {
+    if (outgoing || closing) return;
     resetDrag();
     view = next;
+    await tick();
+    (next === 'articles' ? bookshelfButton : articlesButton)?.focus({ preventScroll: true });
   }
   function enterPublication(edition: DiscoverPublication) {
     if (outgoing) return;
@@ -180,27 +188,30 @@
 
 <svelte:window onkeydown={keydown} />
 <div class="discover-chrome" class:bookshelf-chrome={showingShelf} class:favourites-enabled={publisherFavourites}>
-  {#if showingShelf || active}
-    <span class="discover-section-label">{catalogUnavailable ? 'THIS EDITION ONLY' : 'DISCOVER'}</span>
-  {:else}
-    <span role="status">{publicReader ? 'Loading articles…' : 'No articles available'}</span>
+  {#if !showingShelf}
+    {#if active}<span class="discover-section-label">{catalogUnavailable ? 'THIS EDITION ONLY' : 'DISCOVER'}</span>
+    {:else}<span role="status">{publicReader ? 'Loading articles…' : 'No articles available'}</span>{/if}
   {/if}
   <div class="discover-chrome-actions">
-    <button class="discover-bookshelf-button" onclick={() => showView(view === 'bookshelf' ? 'articles' : 'bookshelf')} disabled={!!outgoing} aria-label={view === 'bookshelf' ? 'Back to articles' : 'Browse publication bookshelf'}>
-      {#if view === 'bookshelf'}<span class="bookshelf-back-icon"><Icon /></span><span>Articles</span>{:else}<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 4h4v11H3zM8 3h4v12H8zM13 5l3-1 3 10-3 1zM2 17h17" /></svg><span>Bookshelf</span>{/if}
-    </button>
-    {#if publisherFavourites}
-      <button class="discover-bookshelf-button" onclick={() => showView(view === 'favourites' ? 'articles' : 'favourites')}
-        disabled={!!outgoing} aria-pressed={view === 'favourites'}>
-        <Icon name="heart" /><span>Favourites</span>
+    {#if showingShelf}
+      <button class="discover-bookshelf-button" bind:this={articlesButton} onclick={() => showView('articles')} disabled={!!outgoing || closing} aria-label="Back to articles">
+        <span class="bookshelf-back-icon"><Icon /></span><span>Articles</span>
       </button>
     {/if}
-    <button class="close" onclick={onclose} aria-label="Close discover">×</button>
+    {#if view !== 'bookshelf'}
+      <button class="discover-bookshelf-button" bind:this={bookshelfButton} onclick={() => showView('bookshelf')} disabled={!!outgoing || closing} aria-label="Browse publication bookshelf">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 4h4v11H3zM8 3h4v12H8zM13 5l3-1 3 10-3 1zM2 17h17" /></svg><span>Bookshelf</span>
+      </button>
+    {/if}
+    {#if publisherFavourites && view !== 'favourites'}
+      <button class="discover-bookshelf-button" onclick={() => showView('favourites')} disabled={!!outgoing || closing}><Icon name="heart" /><span>Favourites</span></button>
+    {/if}
+    <button class="close" onclick={onclose} aria-label={showingShelf ? 'Close dialog' : 'Close discover'}>×</button>
   </div>
 </div>
 {#if showingShelf}
   {#key view}
-    <PublicationBookshelf editions={shelfEditions} favourites={view === 'favourites'} disabled={!!outgoing} onselect={enterPublication} />
+    <PublicationBookshelf editions={shelfEditions} favourites={view === 'favourites'} disabled={!!outgoing || closing} onselect={enterPublication} />
   {/key}
 {:else}
 <div class="discover-deck" aria-live="polite" use:gestures>
@@ -213,7 +224,8 @@
       <article class={`discover-card ${activeCard ? outgoing : ''}`} class:active={activeCard} class:dragging={activeCard && dragging}
         data-pub={p.id} data-story-id={story.id} data-media={video ? 'video' : 'image'} aria-hidden={!activeCard}
         style={`--rel:${rel};--abs-rel:${Math.abs(rel)};--pub-accent:${p.brand};--pub-button-accent:${p.accent};--pub-bg:${p.color};--pub-ink:${p.ink};--pub-brand-ink:${p.brandInk};z-index:${activeCard ? 10 : 4};--drag-x:${activeCard ? dragX : 0}px;--drag-y:${activeCard ? dragY : 0}px;--drag-rotate:${activeCard ? dragRotate : 0}deg`}
-        style:--publication-headline={p.typography?.headline} style:--publication-headline-weight={p.typography ? p.typography.headlineWeight ?? 700 : undefined}>
+        style:--publication-headline={p.typography?.headline} style:--publication-headline-weight={p.typography ? p.typography.headlineWeight ?? 700 : undefined}
+        style:font-family={p.typography?.ui} style:--publication-label={p.typography?.label}>
         {#if video?.type !== 'youtube' && story.image}<ResponsiveImage class="discover-card-image" image={story.image} alt="" sizes="(max-width: 430px) calc(100vw - 30px), 400px" priority={activeCard ? 'high' : 'low'} />{/if}
         {#if video && activeCard}<BackgroundVideo source={video} title={`Video background for ${title}`} kind="discover" />{/if}
         <div class="discover-card-shade"></div>
@@ -249,11 +261,10 @@
   .discover-bookshelf-button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 9px 12px; border: 1px solid #ffffff55; border-radius: 999px; background: #050605d9; color: #fff; backdrop-filter: blur(16px); pointer-events: auto; font: 700 .6875rem/1.1 'DM Sans', sans-serif; }
   .discover-bookshelf-button > :global(svg), .bookshelf-back-icon :global(svg) { width: 16px; height: 16px; }
   .bookshelf-back-icon { display: flex; transform: rotate(180deg); }
-  .bookshelf-chrome > span { padding: 0; border: 0; background: transparent; backdrop-filter: none; color: #666; font-size: 9px; letter-spacing: 2px; }
-  .bookshelf-chrome .discover-bookshelf-button { border-color: #0000001a; background: transparent; color: #555; backdrop-filter: none; }
-  .bookshelf-chrome .discover-bookshelf-button[aria-pressed=true] { border-color: #222; background: #222; color: #fff; }
-  .discover-bookshelf-button[aria-pressed=true] > :global(svg) { fill: currentColor; }
-  .bookshelf-chrome .close { border-color: transparent; background: transparent; color: #555; backdrop-filter: none; }
+  .discover-chrome.bookshelf-chrome { position: static; margin: 0 var(--shelf-gutter) 12px; }
+  .bookshelf-chrome .discover-chrome-actions { width: 100%; }
+  .bookshelf-chrome .discover-bookshelf-button { border-color: #00000029; background: #fff; color: #353535; backdrop-filter: none; }
+  .bookshelf-chrome .close { margin-left: auto; border-color: transparent; background: transparent; color: #353535; backdrop-filter: none; }
   @media (max-width: 380px) {
     .favourites-enabled .discover-section-label { display: none; }
     .favourites-enabled .discover-chrome-actions { margin-left: auto; }
