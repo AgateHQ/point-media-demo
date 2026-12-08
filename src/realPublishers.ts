@@ -2,6 +2,7 @@ import { mount } from 'svelte';
 import { publications, readerContext, stories, type Publication, type Story } from './data';
 import { goodHousekeepingStories } from './goodHousekeepingStories';
 import { realPublisherCatalog } from './realPublisherCatalog';
+import { realPublisherStoryCopy } from './realPublisherStoryCopy';
 import { sunStories } from './sunStories';
 import './style.css';
 
@@ -25,10 +26,12 @@ const editions: Publication[] = realPublisherCatalog.map(publication => {
     .map(path => new URL(clipFiles[path], window.location.origin).href) : [];
   let nextClip = 0;
   const publisherStories = [...(leadStories[publication.id] ?? []), ...publication.storyOrder.map(index => stories[index])];
+  const publisherCopy = realPublisherStoryCopy[publication.id];
   const storyOrder = publisherStories.map(story => {
     const videoUrl = story.videoUrl && clips.length ? clips[nextClip++ % clips.length] : undefined;
+    const [title, subtitle] = publisherCopy?.[story.id] ?? [story.title, story.subtitle];
     const storyIndex = editionStories.length;
-    editionStories.push({ ...story, videoUrl });
+    editionStories.push({ ...story, title, subtitle, videoUrl });
     return storyIndex;
   });
   return { ...publication, storyOrder };

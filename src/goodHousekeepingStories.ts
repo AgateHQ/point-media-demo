@@ -7,8 +7,8 @@ export const goodHousekeepingStories: Story[] = [
   {
     id: 'good-housekeeping-meghan-cardigan',
     tag: 'STYLE',
-    title: 'The cashmere cardigan Meghan Markle wore on her Netflix show',
-    subtitle: 'Good Housekeeping found a similar knit from the same label.',
+    title: 'Love Meghan Markle’s Netflix cardigan? Here’s a similar knit',
+    subtitle: 'The relaxed cashmere V-neck comes from the same label and works with leggings or a pair of wide-leg trousers.',
     body: 'Meghan wore Jenni Kayne’s Cashmere Spencer Cardigan in the second season of With Love, Meghan. Good Housekeeping points to the brand’s Cashmere Cocoon Cardigan as a similar option.',
     expandedBody: 'The Cocoon has a relaxed shape, dropped shoulders and a V-neck. The magazine suggests sizing down for a closer fit.\n\nIt pairs the longer cut with a T-shirt and leggings for a casual look or with wide-leg trousers for a more polished outfit.',
     takeaway: '',
@@ -30,8 +30,8 @@ export const goodHousekeepingStories: Story[] = [
   {
     id: 'good-housekeeping-egg-free-breakfasts',
     tag: 'FOOD',
-    title: 'Six protein-rich breakfasts you can make without eggs',
-    subtitle: 'Make-ahead oats, savoury peppers and other ways to change up breakfast.',
+    title: '6 high-protein breakfast ideas for when you’re tired of eggs',
+    subtitle: 'Try strawberry overnight oats, berry-topped granola or a savoury breakfast of black bean-stuffed peppers.',
     body: 'Good Housekeeping rounds up six egg-free breakfast recipes. The ideas include overnight oats with strawberries and cottage cheese, and almond-buckwheat granola served with yoghurt and berries.',
     expandedBody: 'For a savoury breakfast, the roundup includes peppers stuffed with black beans. It also suggests topping a baked sweet potato with Greek yoghurt, almond butter and pumpkin seed granola.\n\nChilled chia pudding and a berry smoothie round out the list.',
     takeaway: '',
@@ -53,8 +53,8 @@ export const goodHousekeepingStories: Story[] = [
   {
     id: 'good-housekeeping-princess-heal',
     tag: 'LIFESTYLE',
-    title: 'How a cancer support group came to meet the Princess of Wales',
-    subtitle: 'Shine members look back on the meeting featured in Heal.',
+    title: 'The story behind Catherine’s surprise visit to a cancer support group',
+    subtitle: 'Shine members found out about an hour beforehand that the Princess of Wales would be joining them.',
     body: 'Heal follows Catherine on the National Three Peaks Challenge and shows her joining a session run by Shine Cancer Support. Good Housekeeping asked members how the meeting came together.',
     expandedBody: 'Shine received an unexpected invitation from the Princess’s team. The participants found out about an hour before the session that Catherine would be there.\n\nMembers said one of the film’s most moving moments came during the trek, when Catherine watched messages from her children.',
     takeaway: '',

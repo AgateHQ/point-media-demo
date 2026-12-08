@@ -1,14 +1,13 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { demo, currentPub, getStories, storyIndex, isPartnerMoment, pubExpanded, pubCollected, halfwayProgress, collect, home, claim, move, openSheet, toggleFavouritePublication } from '../demo.svelte';
-  import { articlePreview, storySections, readerContext } from '../data';
-  import { discoverVideo } from '../discover';
+  import { articlePreview, articlePreviewRatio, storySections, readerContext } from '../data';
   import { richTextPreview } from '../editionContent';
+  import type { PreviewVideo } from '../readerMedia';
   import imageAssets from '../image-assets.json';
   import { readerIsAtBottom } from '../gestures';
   import { reducedMotionPreference } from '../motion';
   import Icon from './Icon.svelte';
-  import BackgroundVideo from './BackgroundVideo.svelte';
   import ScrollUnlock from './ScrollUnlock.svelte';
   import ResponsiveImage from './ResponsiveImage.svelte';
   import EditionCard from './EditionCard.svelte';
@@ -18,7 +17,11 @@
   import StoryVideo from './StoryVideo.svelte';
   import NewsletterSignup from './NewsletterSignup.svelte';
 
-  let { onshowmedia }: { onshowmedia?: () => void } = $props();
+  let { hasVideoLead, videoLink, onshowmedia }: {
+    hasVideoLead: boolean;
+    videoLink?: PreviewVideo;
+    onshowmedia?: () => void;
+  } = $props();
   let pub = $derived(currentPub());
   let isFavourite = $derived(demo.data.favouritePublicationIds.includes(pub.id));
   let index = $derived(storyIndex());
@@ -32,9 +35,10 @@
   const halfwayOnArrival = untrack(() => halfway.reached);
   const rewardOnArrival = untrack(() => demo.data.reward);
   let pauseForHalfway = $derived(!ad && index === halfway.target - 1 && halfway.reached && !halfwayOnArrival);
-  let backgroundVideo = $derived(ad || story.videoUrl ? undefined : discoverVideo({ story, publication: pub }));
-  let hasVideo = $derived(!!story.videoUrl || !!backgroundVideo);
-  let parts = $derived((expanded ? story.expandedBody : articlePreview(story, pub.previewRatio)).split('\n\n'));
+  let hasVideo = $derived(hasVideoLead || !!videoLink);
+  let previewRatio = $derived(articlePreviewRatio(pub.id, story.id));
+  let copy = $derived(expanded || story.richText ? story : articlePreview(story, previewRatio));
+  let parts = $derived(copy.expandedBody ? copy.expandedBody.split('\n\n') : []);
   let newsletterPosition = $derived(Math.ceil((parts.length + 1) / 2));
   let section = $derived(storySections[story.id] || 'News');
   let date = $derived(story.richText ? story.date : story.date || '2026-09-16');
@@ -96,25 +100,22 @@
   });
 </script>
 
-{#snippet articleMedia()}
-  <figure class="article-figure" class:article-video-lead={hasVideo} class:article-publisher-video={onshowmedia && hasVideo}>
+{#snippet articlePhoto()}
+  <figure class="article-figure">
     <div class="article-media">
-      {#if story.videoUrl}<StoryVideo url={story.videoUrl} title={`Video: ${story.title.replace(/\n/g, ' ')}`} paused={!!onshowmedia && !!demo.sheet} />{:else}
-      <ResponsiveImage class={`article-image${backgroundVideo ? ' video-fallback' : ''}`} image={story.image as keyof typeof imageAssets}
+      <ResponsiveImage class="article-image" image={story.image as keyof typeof imageAssets}
         alt={story.imageAlt || story.title.replace(/\n/g, ' ')} sizes="(max-width: 430px) calc(100vw - 42px), 388px" priority="high" />
-      {#if backgroundVideo}<BackgroundVideo source={backgroundVideo} title={`Background video for ${story.title.replace('\n', ' ')}`} />{/if}
-      {/if}
     </div>
     <figcaption>
       <span>{section} · {pub.name}</span>
-      {#if story.imageCredit && !hasVideo}
+      {#if story.imageCredit}
         <span class="article-photo-credit">
           Photo by {story.imageCredit.author} · Resized ·
           <a href={story.imageCredit.url} target="_blank" rel="noopener noreferrer">{story.imageCredit.title}</a> ·
           <a href={story.imageCredit.licenceUrl} target="_blank" rel="noopener noreferrer">{story.imageCredit.licence}</a>
         </span>
       {:else}
-        <span>{hasVideo ? 'Video' : story.richText ? story.imageAlt || '' : 'Photo: Alexander London'}</span>
+        <span>{story.richText ? story.imageAlt || '' : 'Photo: Alexander London'}</span>
       {/if}
     </figcaption>
   </figure>
@@ -143,8 +144,7 @@
     <small>A fictional partner. A simulated reward. No purchase needed.</small>
   </article>
 {:else}
-  <article class="story-content article-page" class:expanded data-story-id={story.id}>
-    {#if onshowmedia && hasVideo}{@render articleMedia()}{/if}
+  <article class="story-content article-page" class:expanded data-story-id={story.id} aria-labelledby="article-title">
     <div class="article-tools">
       {#if onshowmedia}
         <button onclick={onshowmedia} class="article-back article-media-back">
@@ -165,7 +165,11 @@
       </button>
     </div>
     <EditionCard {story} number={index + 1} total={getStories().length} {collected}>
-    {#if hasVideo && !onshowmedia}{@render articleMedia()}{/if}
+    {#if videoLink}
+      <div class="article-media article-video-link">
+        <StoryVideo video={videoLink} title={`Video: ${story.title.replace(/\n/g, ' ')}`} />
+      </div>
+    {/if}
     <header class="article-head">
       {#if onshowmedia && !hasVideo && !story.imageCredit}
         <button class="article-media-preview" onclick={onshowmedia} aria-label="Open full-size photo">
@@ -176,7 +180,7 @@
         <span class="article-label">{#if pub.id === 'the-scoop'}<span aria-hidden="true">★</span>{/if}{story.tag}</span>
         <span class="article-section">{section}</span>
       </div>
-      <h1 tabindex="-1">{story.title.replace(/\n/g, ' ')}</h1>
+      {#if !hasVideoLead}<h1 id="article-title" tabindex="-1">{story.title.replace(/\n/g, ' ')}</h1>{/if}
       {#if story.subtitle}<p class="standfirst">{story.subtitle}</p>{/if}
       <div class="article-byline">
         <span>
@@ -186,15 +190,15 @@
         <time datetime={date}>{dateLabel}</time>
       </div>
     </header>
-    {#if !hasVideo && (!onshowmedia || story.imageCredit)}{@render articleMedia()}{/if}
+    {#if !hasVideo && (!onshowmedia || story.imageCredit)}{@render articlePhoto()}{/if}
     </EditionCard>
     <div class="article-copy">
       {#if story.richText}
-        <ArticleRichText document={expanded ? story.richText : richTextPreview(story.richText, pub.previewRatio)}>
+        <ArticleRichText document={expanded ? story.richText : richTextPreview(story.richText, previewRatio)}>
           {#snippet midpoint()}<NewsletterSignup publication={pub} />{/snippet}
         </ArticleRichText>
       {:else}
-      <p class="article-lede">{story.body}</p>
+      <p class="article-lede">{copy.body}</p>
       {#if newsletterPosition === 1}<NewsletterSignup publication={pub} />{/if}
       {#each parts as paragraph, i (i)}
         <p class="body-copy">{paragraph}</p>

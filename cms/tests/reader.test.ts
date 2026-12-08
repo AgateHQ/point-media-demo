@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { editionNavigation, richTextPreview, richTextText, type RichTextDocument } from '../../src/editionContent';
+import { articlePreview, articlePreviewRatio } from '../../src/data';
 import { discoverVideoId, fetchDiscoverArticles, localDiscoverArticles, shuffleDiscoverArticles } from '../../src/discover';
 
 test('Discover alternates video and image covers through the whole demo loop without losing stories', () => {
@@ -89,4 +90,29 @@ test('rich-text previews trim text without changing the source or losing structu
   assert.equal(preview.root.children?.[0].children?.[0].format, 1);
   assert.equal(JSON.stringify(document), before);
   assert.equal(richTextText(richTextPreview({ root: { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', text: 'A' }] }] } }).root), 'A');
+});
+
+test('preview percentages vary between articles and stay stable on revisits', () => {
+  const ids = Array.from({ length: 50 }, (_, index) => `cms-article-${index}`);
+  const ratios = ids.map(id => articlePreviewRatio('cms-edition-1', id));
+  assert.ok(ratios.every(ratio => ratio >= .25 && ratio <= .5));
+  assert.ok(new Set(ratios).size > 1);
+  assert.deepEqual(ids.map(id => articlePreviewRatio('cms-edition-1', id)), ratios);
+});
+
+test('plain-text previews count the opening paragraph against the preview budget', () => {
+  const story = { body: 'An opening paragraph with several sentences. '.repeat(8).trim(), expandedBody: 'The rest of the article.' };
+  const preview = articlePreview(story, .25);
+  const ratio = (preview.body.length + preview.expandedBody.length) / (story.body.length + story.expandedBody.length);
+  assert.ok(ratio >= .25 && ratio <= .5);
+  assert.ok(story.body.startsWith(preview.body));
+  assert.ok(preview.body.length < story.body.length);
+  assert.equal(preview.expandedBody, '');
+});
+
+test('a preview target on whitespace still reveals at least a quarter of the text', () => {
+  const story = { body: 'Lead', expandedBody: 'Hello world and plenty more to read.' };
+  const preview = articlePreview(story, .25);
+  assert.equal(preview.body, story.body);
+  assert.equal(preview.expandedBody, 'Hello world');
 });

@@ -53,9 +53,14 @@ export function richTextText(node: RichTextNode): string {
   return (node.children || []).map(richTextText).join(separator);
 }
 
+export function previewTextLength(length: number, ratio: number) {
+  return Math.max(Math.ceil(length * .25), Math.floor(length * ratio));
+}
+
 // Keep the editor's structure and formatting when showing the paid preview.
 export function richTextPreview(document: RichTextDocument, ratio = .4): RichTextDocument {
-  let remaining = Math.max(1, Math.floor(richTextText(document.root).replace(/\n/g, '').length * ratio));
+  const length = richTextText(document.root).replace(/\n/g, '').length;
+  let remaining = Math.max(1, previewTextLength(length, ratio));
   function trim(node: RichTextNode): RichTextNode | null {
     if (remaining <= 0) return null;
     if (node.type === 'text') {

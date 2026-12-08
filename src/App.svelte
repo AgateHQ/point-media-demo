@@ -2,10 +2,13 @@
   import { onMount } from 'svelte';
   import { demo, currentPub, getStories, storyIndex, isPartnerMoment, canInstall, isIos, install, notify, move, registerModelTools, type BeforeInstallPromptEvent } from './demo.svelte';
   import { readerContext } from './data';
+  import { discoverVideo } from './discover';
   import { readerGestures } from './gestures';
+  import { previewVideo } from './readerMedia';
   import { resetReaderScroll, settleEditionTurn, turnEdition } from './editionNavigation';
   import Header from './components/Header.svelte';
   import Reader from './components/Reader.svelte';
+  import ArticleVideoLead from './components/ArticleVideoLead.svelte';
   import StoryMedia from './components/StoryMedia.svelte';
   import Complete from './components/Complete.svelte';
   import EditionJourney from './components/EditionJourney.svelte';
@@ -16,10 +19,15 @@
   let pub = $derived(currentPub());
   let paper = $derived(pub.ink !== '#ffffff');
   let navigationKey = $derived(`${pub.id}:${demo.data.screen}:${demo.data.position}`);
-  let mediaStory = $derived(readerContext.variant === 'real-publishers' && demo.data.screen === 'reader' && !isPartnerMoment()
+  let articleStory = $derived(demo.data.screen === 'reader' && !isPartnerMoment()
     ? getStories()[storyIndex()]
     : undefined);
+  let mediaStory = $derived(readerContext.variant === 'real-publishers' ? articleStory : undefined);
   let showingMedia = $derived(!!mediaStory && !demo.storyView.text);
+  let articleVideo = $derived(articleStory && !showingMedia ? previewVideo(articleStory.videoUrl) : null);
+  let videoLink = $derived(articleVideo?.type === 'link' ? articleVideo : undefined);
+  let background = $derived(articleStory && !showingMedia && !articleVideo ? discoverVideo({ story: articleStory, publication: pub }) : undefined);
+  let hasVideoLead = $derived((!!articleVideo && !videoLink) || !!background);
   let Sheets = $state.raw<typeof import('./components/Sheets.svelte').default | null>(null);
   let sheetsLoading: Promise<void> | undefined;
   $effect(() => {
@@ -41,7 +49,7 @@
     void turnEdition(() => { demo.storyView.text = text; }, text ? 'backward' : 'forward', true, text ? demo.storyView.scroll : 0)
       .then(() => {
         if (navigationKey === key && !demo.sheet && demo.storyView.text === text) {
-          document.querySelector<HTMLElement>(text ? '.article-page h1' : '.story-media h1')?.focus({ preventScroll: true });
+          document.querySelector<HTMLElement>(text ? '#article-title' : '#story-media-title')?.focus({ preventScroll: true });
         }
       });
   }
@@ -105,13 +113,18 @@
       {#if readerContext.preview?.live && !getStories().length}
         <div class="live-preview-empty"><span>Live preview</span><h1>Your edition starts here</h1><p>Add an article in the editor to see it here as you write.</p></div>
       {:else}
+      {#if articleStory && hasVideoLead}
+        {#key navigationKey}
+          <ArticleVideoLead story={articleStory} video={articleVideo} {background} portrait={!!mediaStory && articleVideo?.type === 'file'} />
+        {/key}
+      {/if}
       {#if !showingMedia}<EditionJourney />{/if}
       {#key navigationKey}
         {#if demo.data.screen === 'complete'}<Complete />
         {:else if showingMedia && mediaStory}
           <StoryMedia story={mediaStory} publication={pub} onread={() => showStoryText(true)} />
         {:else}
-          <Reader onshowmedia={mediaStory ? () => showStoryText(false) : undefined} />
+          <Reader {hasVideoLead} {videoLink} onshowmedia={mediaStory ? () => showStoryText(false) : undefined} />
         {/if}
       {/key}
       {/if}

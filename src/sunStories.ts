@@ -7,8 +7,8 @@ export const sunStories: Story[] = [
   {
     id: 'sun-walliams-king-bert',
     tag: 'SHOWBIZ',
-    title: 'David Walliams’s TV stake could be worth more than £1m',
-    subtitle: 'The Sun examined the accounts of King Bert Productions.',
+    title: 'David Walliams’s TV stake could fetch £1.1m',
+    subtitle: 'Accounts put a figure on his share of King Bert Productions. A payout would depend on a sale.',
     body: 'David Walliams could receive around £1.1 million if his stake in King Bert Productions were bought out, The Sun reported, citing the television company’s 2025 accounts.',
     expandedBody: 'The estimate is based on his reported 47% shareholding and roughly £2.4 million in company cash. A payout would depend on a sale.\n\nThe report follows HarperCollins ending its relationship with Walliams and Alton Towers closing the attraction based on his books.',
     takeaway: '',
@@ -27,8 +27,8 @@ export const sunStories: Story[] = [
   {
     id: 'sun-anmer-hall-burglary',
     tag: 'ROYALS',
-    title: 'Two men admit burglary at William and Kate’s Norfolk home',
-    subtitle: 'The Prince and Princess of Wales were away when Anmer Hall was broken into.',
+    title: 'Two men admit breaking into William and Kate’s country home',
+    subtitle: 'The couple were away when a clock and six pairs of cufflinks were taken from Anmer Hall, prosecutors said.',
     body: 'Two men pleaded guilty at Norwich Magistrates’ Court after a break-in at the royal couple’s country home on the Sandringham estate, the Associated Press reported.',
     expandedBody: 'Prosecutors said the burglary happened on 23 November. A clock and six pairs of cufflinks were taken from the house.\n\nPolice arrested the two men nearby. The court heard that a third suspect had yet to be caught.',
     takeaway: '',
@@ -50,8 +50,8 @@ export const sunStories: Story[] = [
   {
     id: 'sun-bbc-licence-streaming',
     tag: 'MEDIA',
-    title: 'BBC licence fee review raises prospect of checks for Netflix viewers',
-    subtitle: 'The proposals could affect households that only watch on-demand streaming.',
+    title: 'Could Netflix viewers face TV licence checks?',
+    subtitle: 'The BBC has suggested checks on streaming services if ministers decide to widen the licence.',
     body: 'The Sun reported that the BBC has suggested using licence checks on streaming services if their programmes come under an expanded TV licence.',
     expandedBody: 'The options range from on-screen reminders to checks that could prevent an unlicensed household from watching covered programmes.\n\nMinisters are considering future funding as part of the BBC charter review. Any change would depend on what the government decides.',
     takeaway: '',

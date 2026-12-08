@@ -16,7 +16,7 @@ export const realPublisherCatalog: Publication[] = [
       body: 'Georgia, serif',
       ui: webSans,
     },
-    storyOrder: [0, 47, 35, 36, 53, 54, 45, 37, 55, 29, 31], previewRatio: .4,
+    storyOrder: [0, 47, 35, 36, 53, 54, 45, 37, 55, 29, 31],
   },
   {
     ...publicationTheme('#052962'),
@@ -30,7 +30,7 @@ export const realPublisherCatalog: Publication[] = [
       ui: "'Guardian Text Sans', 'Guardian Sans Text', 'Source Sans 3', Arial, sans-serif",
       label: "'Guardian Sans', 'Guardian Sans Headline', 'Guardian Text Sans', 'Guardian Sans Text', 'Source Sans 3', Arial, sans-serif",
     },
-    storyOrder: [27, 23, 44, 46, 20, 21, 10, 1, 12, 28, 30, 4], previewRatio: .5,
+    storyOrder: [27, 23, 44, 46, 20, 21, 10, 1, 12, 28, 30, 4],
   },
   {
     ...publicationTheme('#eb1701'),
@@ -43,7 +43,7 @@ export const realPublisherCatalog: Publication[] = [
       body: "'Sun Rom', Georgia, serif",
       ui: webSans,
     },
-    storyOrder: [2, 16, 19, 43, 7, 34, 14, 11], previewRatio: .3,
+    storyOrder: [2, 16, 19, 43, 7, 34, 14, 11],
   },
   {
     ...publicationTheme('#202020'),
@@ -55,7 +55,7 @@ export const realPublisherCatalog: Publication[] = [
       body: "'Times Digital', 'Times New Roman', Georgia, serif",
       ui: webSans,
     },
-    storyOrder: [5, 24, 25, 26, 38, 39, 41, 42, 48, 49, 50, 51], previewRatio: .6,
+    storyOrder: [5, 24, 25, 26, 38, 39, 41, 42, 48, 49, 50, 51],
   },
   {
     ...publicationTheme('#153c3b'),
@@ -68,7 +68,7 @@ export const realPublisherCatalog: Publication[] = [
       body: "Baskerville, 'Libre Baskerville', Georgia, serif",
       ui: 'Helvetica, Arial, sans-serif',
     },
-    storyOrder: [22, 13, 15, 6, 18, 32, 33], previewRatio: .4,
+    storyOrder: [22, 13, 15, 6, 18, 32, 33],
   },
   ...internationalPublishers,
 ];

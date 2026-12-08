@@ -322,7 +322,7 @@ export async function readStory(id: string) {
   await openStory(id, publicationId, true, true);
   if (!demo.sheet && demo.data.publication === publicationId && demo.data.screen === 'reader'
     && !isPartnerMoment() && getStories()[storyIndex()]?.id === id) {
-    document.querySelector<HTMLElement>('.article-page h1')?.focus({ preventScroll: true });
+    document.getElementById('article-title')?.focus({ preventScroll: true });
   }
 }
 export function persist() {
