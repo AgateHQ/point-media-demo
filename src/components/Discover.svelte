@@ -13,7 +13,7 @@
     view: DiscoverView;
     closing: boolean;
     onclose: () => void;
-    onenter: (article: DiscoverArticle, motion: 'down' | 'up', readArticle?: boolean) => void;
+    onenter: (article: DiscoverArticle, motion: 'down' | 'up') => void;
   } = $props();
   const localArticles = localDiscoverArticles();
   const publicReader = readerContext.edition?.mode === 'publication';
@@ -69,7 +69,7 @@
     index = (index + delta + articles.length) % articles.length;
   }
   function move(delta: number) {
-    if (outgoing || articles.length < 2) return;
+    if (closing || outgoing || articles.length < 2) return;
     resetDrag();
     const delay = motionDelay(300);
     if (!delay) {
@@ -84,10 +84,10 @@
     }, delay);
   }
   function enter(motion: 'down' | 'up' = 'down') {
-    if (outgoing || !active) return;
+    if (closing || outgoing || !active) return;
     resetDrag();
     outgoing = motion === 'down' && !prefersReducedMotion() ? 'enter-article' : 'opening';
-    onenter(active, motion, true);
+    onenter(active, motion);
   }
   async function showView(next: DiscoverView) {
     if (outgoing || closing) return;
@@ -214,7 +214,7 @@
     <PublicationBookshelf editions={shelfEditions} favourites={view === 'favourites'} disabled={!!outgoing || closing} onselect={enterPublication} />
   {/key}
 {:else}
-<div class="discover-deck" aria-live="polite" use:gestures>
+<div id="discover-deck" class="discover-deck" aria-live="polite" use:gestures>
   {#each articles as { story, publication: p, href }, i (`${href || story.id}:${i}`)}
     {@const rel = relative(i)}
     {#if Math.abs(rel) <= 1}
@@ -236,22 +236,22 @@
         </div>
         <div class="discover-card-bottom">
           <span>Scroll down to read</span>
-          <button class="discover-select" onclick={() => enter()} disabled={!activeCard || !!outgoing} aria-label={`Read ${title}`}><span>Read article</span><span class="discover-enter-icon"><Icon /></span></button>
+          <button class="discover-select" onclick={() => enter()} disabled={!activeCard || !!outgoing || closing} aria-label={`Read article: ${title}`}><span>Read article</span><span class="discover-enter-icon" aria-hidden="true"><Icon /></span></button>
         </div>
       </article>
     {/if}
   {/each}
 </div>
 {#if articles.length > 1}
-  <div class="discover-controls">
-    <button onclick={() => move(-1)} aria-label="Previous article"><Icon /></button>
-    <select aria-label="Jump to an article" value={index} disabled={!!outgoing}
+  <div class="discover-controls" role="group" aria-label="Browse Discover covers">
+    <button onclick={() => move(-1)} disabled={closing} aria-label="Previous cover" aria-controls="discover-deck"><Icon /></button>
+    <select aria-label="Jump to a cover" aria-controls="discover-deck" value={index} disabled={!!outgoing || closing}
       onchange={event => { resetDrag(); index = event.currentTarget.selectedIndex; }}>
       {#each articles as { story, publication, href }, i (`${href || story.id}:${i}`)}
         <option value={i}>{story.title.replace(/\n/g, ' ')} · {publication.name}</option>
       {/each}
     </select>
-    <button onclick={() => move(1)} aria-label="Next article"><Icon /></button>
+    <button class="discover-next" onclick={() => move(1)} disabled={closing} aria-label="Next cover" aria-controls="discover-deck"><span>Next</span><Icon /></button>
   </div>
 {/if}
 {/if}

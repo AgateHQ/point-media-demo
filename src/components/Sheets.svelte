@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { demo, currentPub, unlockedEditionCount, openStory, selectPublication, topup, reset, isIos, isSafari, notify, partnerMomentEnabled } from '../demo.svelte';
   import { publications, money } from '../data';
   import type { DiscoverArticle, DiscoverView } from '../discover';
@@ -50,7 +50,8 @@
       if (!motion.matches || (!closing && !entering)) return;
       window.clearTimeout(timer);
       timer = 0;
-      demo.sheet = null;
+      if (entering) void finishArticleEntry();
+      else demo.sheet = null;
     };
     motion.addEventListener('change', finishWithoutMotion);
     return () => motion.removeEventListener('change', finishWithoutMotion);
@@ -63,7 +64,12 @@
     closing = true;
     timer = window.setTimeout(() => { demo.sheet = null; }, delay);
   }
-  function enter(article: DiscoverArticle, motion: 'down' | 'up', readArticle = false) {
+  async function finishArticleEntry() {
+    demo.sheet = null;
+    await tick();
+    if (!demo.sheet) document.getElementById('article-title')?.focus({ preventScroll: true });
+  }
+  function enter(article: DiscoverArticle, motion: 'down' | 'up') {
     if (entering || closing) return;
     if (article.href) {
       demo.sheet = null;
@@ -71,15 +77,16 @@
       return;
     }
     if (browsingPublications) {
-      openStory(article.story.id, article.publication.id, false, readArticle);
+      openStory(article.story.id, article.publication.id, false);
       close();
       return;
     }
     const delay = motionDelay(motion === 'up' ? 620 : 320);
     entering = delay > 0;
     slideToEdition = delay > 0 && motion === 'up';
-    openStory(article.story.id, article.publication.id, !delay, readArticle);
-    if (delay) timer = window.setTimeout(() => { demo.sheet = null; }, delay);
+    openStory(article.story.id, article.publication.id, false, true);
+    if (delay) timer = window.setTimeout(finishArticleEntry, delay);
+    else void finishArticleEntry();
   }
   function events(node: HTMLDialogElement) {
     const click = (e: MouseEvent) => {
