@@ -189,31 +189,27 @@ html[data-edition-turn]::view-transition-new(root){animation-duration:var(--moti
 @keyframes wallet-balance-received{0%{opacity:.45;transform:translateY(4px)}68%{opacity:1;transform:translateY(-1px)}100%{opacity:1;transform:none}}
 @keyframes wallet-delta-settle{0%{opacity:0;transform:translateY(5px) scale(.88)}12%{opacity:1;transform:translateY(0) scale(1)}74%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-4px) scale(.96)}}
 
-/* Compact dialogs share the wallet animation and become bottom sheets on phones. */
-dialog:is(.wallet-sheet,.bookshelf-sheet){position:fixed;margin:0;max-height:calc(100svh - 100px);overflow:auto;animation:wallet-reveal .58s cubic-bezier(.16,1,.3,1) both;box-shadow:0 34px 100px #000b,0 0 0 1px #ffffff0a}
+/* The wallet becomes a bottom sheet on phones. */
+dialog.wallet-sheet{position:fixed;margin:0;max-height:calc(100svh - 100px);overflow:auto;animation:wallet-reveal .58s cubic-bezier(.16,1,.3,1) both;box-shadow:0 34px 100px #000b,0 0 0 1px #ffffff0a}
 dialog.wallet-sheet{inset:78px max(20px,calc((100vw - 1440px)/2 + 56px)) auto auto;width:min(410px,calc(100vw - 40px));transform-origin:calc(100% - 46px) 0}
-dialog.bookshelf-sheet{--shelf-gutter:max(16px,env(safe-area-inset-left),env(safe-area-inset-right));inset:78px 0 auto;width:min(560px,calc(100vw - 40px));margin-inline:auto;padding:18px 0 max(10px,env(safe-area-inset-bottom));overscroll-behavior:contain;transform-origin:50% 0;background:#f7f7f5;color:#171717;border-color:#ffffff80}
-dialog.bookshelf-sheet>.sheet-handle{display:none}
 dialog.wallet-sheet::before{content:"";position:absolute;right:34px;top:-8px;width:16px;height:16px;background:#20251c;border-left:1px solid #ffffff25;border-top:1px solid #ffffff25;transform:rotate(45deg)}
-dialog:is(.wallet-sheet,.bookshelf-sheet)::backdrop{animation:wallet-backdrop-in .4s ease-out both}
-dialog:is(.wallet-sheet,.bookshelf-sheet).closing{animation:wallet-hide .34s cubic-bezier(.7,0,.84,0) both}
-dialog:is(.wallet-sheet,.bookshelf-sheet).closing::backdrop{animation:wallet-backdrop-out .34s ease-in both}
+dialog.wallet-sheet::backdrop{animation:wallet-backdrop-in .4s ease-out both}
+dialog.wallet-sheet.closing{animation:wallet-hide .34s cubic-bezier(.7,0,.84,0) both}
+dialog.wallet-sheet.closing::backdrop{animation:wallet-backdrop-out .34s ease-in both}
 @keyframes wallet-reveal{0%{opacity:0;transform:translate(24px,-22px) scale(.72);clip-path:inset(0 0 100% 70% round 18px);filter:blur(8px)}62%{opacity:1;transform:translate(-5px,7px) scale(1.025);clip-path:inset(0 round 18px);filter:blur(0)}82%{transform:translate(2px,-2px) scale(.992)}100%{opacity:1;transform:none;clip-path:inset(0 round 18px);filter:blur(0)}}
 @keyframes wallet-hide{0%{opacity:1;transform:none;clip-path:inset(0 round 18px)}100%{opacity:0;transform:translate(28px,-20px) scale(.76);clip-path:inset(0 0 100% 65% round 18px);filter:blur(6px)}}
 @keyframes wallet-backdrop-in{from{background:#06090600;backdrop-filter:blur(0)}to{background:#060906bb;backdrop-filter:blur(7px)}}
 @keyframes wallet-backdrop-out{from{background:#060906bb;backdrop-filter:blur(7px)}to{background:#06090600;backdrop-filter:blur(0)}}
 @media(max-width:720px){
-  dialog:is(.wallet-sheet,.bookshelf-sheet){inset:auto 0 0;width:100%;max-width:100%;max-height:88svh;margin:0;border-radius:21px 21px 0 0;transform-origin:50% 100%;animation-name:wallet-reveal-mobile}
-  dialog.bookshelf-sheet{padding-top:10px}
-  dialog.bookshelf-sheet>.sheet-handle{display:block;margin:0 auto 8px;background:#bac0b7}
+  dialog.wallet-sheet{inset:auto 0 0;width:100%;max-width:100%;max-height:88svh;margin:0;border-radius:21px 21px 0 0;transform-origin:50% 100%;animation-name:wallet-reveal-mobile}
   dialog.wallet-sheet::before{display:none}
-  dialog:is(.wallet-sheet,.bookshelf-sheet).closing{animation-name:wallet-hide-mobile}
+  dialog.wallet-sheet.closing{animation-name:wallet-hide-mobile}
   @keyframes wallet-reveal-mobile{0%{opacity:0;transform:translateY(105%) scale(.96);filter:blur(5px)}68%{opacity:1;transform:translateY(-12px) scale(1.008);filter:blur(0)}84%{transform:translateY(4px)}100%{opacity:1;transform:none}}
   @keyframes wallet-hide-mobile{from{opacity:1;transform:none}to{opacity:0;transform:translateY(105%) scale(.97);filter:blur(4px)}}
 }
 
-.wallet-sheet .balance-row{display:grid;grid-template-columns:1fr auto;gap:7px 14px}
-.wallet-sheet .balance-row strong{align-self:center}
+.wallet-sheet .balance-row,.discover-account .balance-row{display:grid;grid-template-columns:1fr auto;gap:7px 14px}
+.wallet-sheet .balance-row strong,.discover-account .balance-row strong{align-self:center}
 .wallet-sheet-event{display:flex;align-items:center;gap:8px;min-height:29px;margin:-7px 0 5px;color:#78e5b7;font-size:11px;opacity:0;transform:translateY(-4px)}
 .wallet-sheet-event-visible{opacity:1;transform:none;transition:opacity var(--motion-duration-standard) var(--motion-ease-standard),transform var(--motion-duration-standard) var(--motion-ease-enter)}
 .wallet-sheet-event strong{font-family:'Manrope',sans-serif;font-size:12px;font-variant-numeric:tabular-nums}
@@ -519,33 +515,31 @@ dialog.discover-sheet.slide-to-edition::backdrop{animation:discover-edition-back
 .discover-chrome>span{padding:10px 13px;border:1px solid #ffffff55;background:#050605a8;backdrop-filter:blur(16px);font-size:10px;font-weight:800;line-height:1;letter-spacing:1.5px}
 .discover-chrome .close{position:static;width:40px;height:40px;border:1px solid #ffffff55;border-radius:50%;background:#050605a8;color:#fff;backdrop-filter:blur(16px);font-size:28px;line-height:1;pointer-events:auto}
 .discover-deck{position:absolute;inset:0;touch-action:none;user-select:none;overflow:hidden;perspective:1400px}
-.discover-card{--rel:0;--abs-rel:0;--drag-x:0px;--drag-y:0px;--drag-rotate:0deg;--pub-accent:var(--lime);--pub-bg:#1a2018;position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:76px 23px max(90px,calc(env(safe-area-inset-bottom) + 76px));border:0;border-radius:0;background:var(--pub-bg);color:#fff;box-shadow:none;opacity:calc(1 - (var(--abs-rel) * .2));transform:translate3d(calc((var(--rel) * 28px) + var(--drag-x)),calc((var(--abs-rel) * 13px) + var(--drag-y)),0) rotate(calc((var(--rel) * -2deg) + var(--drag-rotate))) scale(calc(1 - (var(--abs-rel) * .045)));transition:transform .42s cubic-bezier(.16,1,.3,1),opacity .3s,filter .3s;pointer-events:none;isolation:isolate;will-change:transform}
-
-.discover-card-image{position:absolute;z-index:-3;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:saturate(1.3) contrast(1.08);transform:scale(1.035);pointer-events:none}
+.discover-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 62px var(--discover-gutter) 70px;
+  background: var(--pub-bg, #18281e);
+  color: #fff;
+  transform: translate3d(calc(var(--rel) * 100% + var(--drag-x)), var(--drag-y), 0) rotate(var(--drag-rotate));
+  transition: transform var(--motion-duration-standard) var(--motion-ease-enter);
+  pointer-events: none;
+  isolation: isolate;
+}
+.discover-card-image{position:absolute;z-index:-3;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
 .discover-card-video{position:absolute;z-index:-2;top:50%;left:50%;width:max(100cqw,177.7778cqh);height:max(56.25cqw,100cqh);border:0;transform:translate(-50%,-50%);pointer-events:none}
-.discover-card-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,#0203028c 0%,#0203021f 26%,#02030233 48%,#020302d6 82%,#020302f2 100%),linear-gradient(135deg,color-mix(in srgb,var(--pub-accent) 48%,transparent),transparent 42%);pointer-events:none}
+.discover-card-shade {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg,#0b1512ae,transparent 28%,#0c171124 44%,#0e1a14dd 76%,#0c1712 100%);
+  pointer-events: none;
+}
 .discover-card.active{pointer-events:auto;cursor:grab}
 .discover-card.active.dragging{cursor:grabbing;transition:none}
-.discover-card:not(.active){filter:saturate(.65) brightness(.55)}
-.discover-sheet.is-dragging .discover-card:not(.active){filter:saturate(.9) brightness(.72)}
-.discover-card-top{display:flex;align-items:center;justify-content:space-between;gap:18px}
-.discover-logo{width:74px;height:74px;border:6px solid var(--pub-accent);border-radius:50%;display:grid;place-items:center;background:#111;color:#fff;font-family:'Manrope',sans-serif;font-size:24px;font-weight:800;box-shadow:0 12px 30px #0009,0 0 0 3px #fff}
-.discover-card-top>span:last-child,.discover-card-tag{font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:#fff;text-shadow:0 2px 15px #000}
-.discover-card-top>span:last-child{max-width:60%;text-align:right;line-height:1.4;overflow-wrap:anywhere}
-.discover-card-copy{margin-top:auto}
-.discover-card-tag{display:block;margin-bottom:15px;color:color-mix(in srgb,var(--pub-accent) 42%,#fff);font-family:var(--publication-label,inherit)}
-.discover-card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;margin:0;color:#fff;font:var(--publication-headline-weight,800) 32px/1.08 var(--publication-headline,'Manrope',sans-serif);letter-spacing:-.7px;overflow-wrap:anywhere;text-shadow:0 2px 15px #000,0 6px 34px #000b}
-.discover-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding-top:12px;border-top:3px solid var(--pub-accent)}
-.discover-card-bottom>span{font-size:12px;line-height:1.35;color:#fff;text-shadow:0 2px 15px #000}
-.discover-select{align-self:flex-end;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px 9px 8px 16px;border:2px solid #fff;border-radius:999px;background:#f8f8ef;color:#10120e;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;box-shadow:0 12px 32px #0008}
-.discover-enter-icon{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:var(--pub-accent);color:var(--pub-brand-ink,#fff)}
-.discover-enter-icon svg{width:18px;height:18px;transform:rotate(90deg)}
-.discover-controls{position:absolute;z-index:25;left:50%;bottom:max(19px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;width:min(320px,calc(100% - 40px));pointer-events:none}
-.discover-controls>button{width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff66;border-radius:50%;background:#050605ba;color:#f5f7ee;backdrop-filter:blur(14px);box-shadow:0 10px 28px #0008;pointer-events:auto}
-.discover-controls>button:first-child svg{transform:rotate(180deg)}
-.discover-controls>.discover-next{width:auto;display:flex;align-items:center;gap:5px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:700}
-.discover-controls svg{width:18px;height:18px}
-.discover-controls select{width:100%;height:42px;min-width:0;padding:0 10px;border:1px solid #ffffff66;border-radius:5px;background:#141513;color:#fff;color-scheme:dark;font:600 12px 'DM Sans',sans-serif;text-overflow:ellipsis;pointer-events:auto}
 .discover-card.swipe-out-left{animation:discover-card-left .3s cubic-bezier(.55,.02,.78,.37) both}
 .discover-card.swipe-out-right{animation:discover-card-right .3s cubic-bezier(.55,.02,.78,.37) both}
 .discover-card.enter-article{animation:discover-card-enter .32s cubic-bezier(.55,.02,.78,.37) both}
@@ -568,10 +562,9 @@ dialog.discover-sheet.slide-to-edition::backdrop{animation:discover-edition-back
   .discover-button svg{display:none}
   .wallet-button{gap:7px}
   .wallet-button .axate-mark{display:none}
-  .discover-card{padding-left:19px;padding-right:19px}
 }
 @media(prefers-reduced-motion:reduce){
-  dialog:is(.discover-sheet,.bookshelf-sheet),dialog:is(.discover-sheet,.bookshelf-sheet)::backdrop,.discover-card{animation:none!important;transition:none!important}
+  dialog.discover-sheet,dialog.discover-sheet::backdrop,.discover-card{animation:none!important;transition:none!important}
   .discover-card{--drag-x:0px!important;--drag-y:0px!important;--drag-rotate:0deg!important}
 }
 
@@ -642,17 +635,6 @@ dialog.discover-sheet.slide-to-edition::backdrop{animation:discover-edition-back
 .header-title-group .brand-button{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start}
 .header-wordmark{width:150px;max-width:100%;height:48px;object-position:left center}
 .header-brand-icon{display:none;width:42px;height:42px}
-.discover-logo{background:#fff;padding:4px;overflow:hidden;border-radius:0}
-.discover-logo .publication-logo{width:100%;height:100%;border-radius:0}
-.discover-enter-icon{background:var(--pub-button-accent,var(--pub-accent))}
-@media(max-height:540px){
-  .discover-card{padding-top:max(54px,calc(env(safe-area-inset-top) + 48px));padding-bottom:max(58px,calc(env(safe-area-inset-bottom) + 45px))}
-  .discover-logo{width:48px;height:48px;border-width:4px}
-  .discover-card-tag{margin-bottom:8px}
-  .discover-card-title{-webkit-line-clamp:4;font-size:26px}
-  .discover-card-bottom{margin-top:10px;padding-top:8px}
-  .discover-controls{bottom:max(12px,env(safe-area-inset-bottom))}
-}
 .network-sheet-publication .pub-avatar-circle{padding:4px;overflow:hidden;border-radius:0}
 .pub-avatar-circle .publication-logo{width:100%;height:100%}
 @media(max-width:360px){
@@ -680,11 +662,11 @@ dialog.discover-sheet.slide-to-edition::backdrop{animation:discover-edition-back
 .article-label{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;background:var(--publication-brand);color:#fff;font-size:11px;line-height:1.1;font-weight:800;letter-spacing:1px;text-transform:uppercase}
 .article-section{color:var(--publication-brand);font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
 .article-label,.article-section{font-family:var(--publication-label,inherit)}
-.article-page .article-head h1{max-width:none;margin:0 0 18px;color:var(--edition-ink);font-family:var(--article-title-font);font-size:38px;line-height:1.06;font-weight:var(--publication-headline-weight,800);letter-spacing:-1px;text-wrap:balance;overflow-wrap:anywhere;text-shadow:none}
+.article-page .article-head :is(h1,h2){max-width:none;margin:0 0 18px;color:var(--edition-ink);font-family:var(--article-title-font);font-size:38px;line-height:1.06;font-weight:var(--publication-headline-weight,800);letter-spacing:-1px;text-wrap:balance;overflow-wrap:anywhere;text-shadow:none}
 .publication-shell .story-content.article-page .standfirst{max-width:none;margin:0 0 20px;color:color-mix(in srgb,var(--edition-ink) 78%,var(--edition-bg));font-family:var(--publication-body,'DM Sans',sans-serif);font-size:18px;font-weight:500;line-height:1.45}
 .article-byline{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;margin:0 0 18px;padding:12px 0;border-top:1px solid color-mix(in srgb,var(--publication-brand) 20%,transparent);border-bottom:1px solid color-mix(in srgb,var(--publication-brand) 20%,transparent);color:color-mix(in srgb,var(--edition-ink) 65%,var(--edition-bg));font-family:var(--publication-ui,'DM Sans',sans-serif);font-size:10px;line-height:1.5}
 .article-byline strong{color:var(--edition-ink);font-weight:700}
-.article-head h1[tabindex]:focus{outline:none}
+.article-head #article-title:focus{outline:none}
 .article-media-back{min-height:44px;color:var(--publication-brand);font-size:.75rem}
 .article-media-preview{position:relative;display:block;float:right;width:clamp(52px,20%,84px);aspect-ratio:9/13;margin:0 0 8px 12px;padding:0;overflow:hidden;border-radius:4px;background:var(--publication-brand)}
 .article-media-preview:focus-visible{outline-color:var(--publication-brand)}
@@ -765,7 +747,7 @@ dialog.discover-sheet.slide-to-edition::backdrop{animation:discover-edition-back
 .publisher-favourite[aria-pressed=true] svg{fill:currentColor}
 @media(max-width:375px){.publisher-favourite span{display:none}}
 .edition-card .article-head{padding:20px 18px 0}
-.edition-card .article-head h1{font-size:34px}
+.edition-card .article-head :is(h1,h2){font-size:34px}
 .publication-shell-the-scoop .edition-card .article-head h1{font-size:38px}
 .publication-shell-full-time .edition-card .article-head h1{font-size:38px}
 .edition-card .article-figure{margin-bottom:0}

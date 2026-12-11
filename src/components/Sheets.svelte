@@ -10,7 +10,7 @@
   let pub = $derived(currentPub());
   let Discover = $state.raw<typeof import('./Discover.svelte').default | null>(null);
   let discoverView = $state<DiscoverView>('articles');
-  let browsingPublications = $derived(demo.sheet === 'discover' && discoverView !== 'articles');
+  let browsingPublications = $derived(discoverView === 'favourites' || discoverView === 'bookshelf');
   let discoverLoading: Promise<void> | undefined;
   let sheet: HTMLDialogElement;
   let closing = $state(false);
@@ -18,8 +18,10 @@
   let slideToEdition = $state(false);
   let timer = 0;
   let unlockedCount = $derived(unlockedEditionCount());
-  let label = $derived(browsingPublications ? discoverView === 'favourites' ? 'Favourite publishers' : 'Publication bookshelf'
-    : demo.sheet === 'discover' ? 'Discover articles' : demo.sheet === 'network' ? 'Choose a publication'
+  const discoverLabels: Record<DiscoverView, string> = {
+    articles: 'Discover articles', bookshelf: 'Publication bookshelf', favourites: 'Favourite publishers', axate: 'My Axate',
+  };
+  let label = $derived(demo.sheet === 'discover' ? discoverLabels[discoverView] : demo.sheet === 'network' ? 'Choose a publication'
     : demo.sheet === 'collection' ? 'Your daily story collection' : demo.sheet === 'install' ? 'Install app instructions'
     : demo.sheet === 'wallet' ? 'Axate wallet' : 'Network title preview');
 
@@ -107,13 +109,25 @@
   }
 </script>
 
-<dialog id="sheet" bind:this={sheet} use:events class={browsingPublications ? 'bookshelf-sheet' : demo.sheet ? `${demo.sheet}-sheet` : ''}
+{#snippet wallet()}
+  <p>Your funds travel with you across the Axate network.</p>
+  <div class="balance-row"><span>Balance</span>{#key demo.data.balance}<strong class:balance-bump={!!demo.walletChange.kind} class:balance-spent={demo.walletChange.kind === 'spent'}>{money(demo.data.balance)}</strong>{/key}<button class="wallet-top-up" onclick={topup} aria-label="Top up 1 GBP">Top up £1</button></div>
+  <div class="wallet-sheet-event" class:wallet-sheet-event-visible={!!demo.walletChange.amount} class:wallet-sheet-event-spent={demo.walletChange.kind === 'spent'} aria-hidden="true">
+    {#if demo.walletChange.amount}{#key demo.walletChange.id}<strong>{demo.walletChange.amount}</strong><span>{demo.walletChange.label}</span>{/key}{/if}
+  </div>
+  <div class="price-row"><span>Full editions</span><span>{unlockedCount} unlocked · {money(demo.data.unlockSpend)} paid</span></div>
+  {#if partnerMomentEnabled || demo.data.reward}
+    <div class="price-row"><span>Partner reward</span><span>{demo.data.reward ? '+10p received' : 'Available in this edition'}</span></div>
+  {/if}
+  <p class="fine-print">Powered by <a href="https://axate.com" target="_blank" rel="noopener noreferrer"><b>axate</b></a></p><button class="wallet-reset" onclick={reset}>Reset everything</button>
+{/snippet}
+
+<dialog id="sheet" bind:this={sheet} use:events class={demo.sheet ? `${demo.sheet}-sheet` : ''}
   class:closing class:slide-to-edition={slideToEdition} aria-label={label}
   style={demo.sheet === 'collection' ? `--edition-bg:${pub.color};--edition-ink:${pub.ink};--publication-brand:${pub.brand}` : undefined}>
   {#if demo.sheet === 'discover'}
     {#if Discover}
-      {#if browsingPublications}<div class="sheet-handle" aria-hidden="true"></div>{/if}
-      <Discover bind:view={discoverView} {closing} onclose={close} onenter={enter} />
+      <Discover bind:view={discoverView} {closing} {wallet} onclose={close} onenter={enter} />
     {:else}
       <div class="discover-chrome"><span role="status">Loading…</span><button class="close" onclick={close} aria-label="Close discover">×</button></div>
     {/if}
@@ -141,16 +155,8 @@
       </div>
       <p class="install-result">It launches full screen and keeps your demo progress on this device.</p><button class="primary" onclick={close}>Got it <Icon /></button>
     {:else}
-      <span class="eyebrow">YOUR AXATE WALLET</span><p>Your funds travel with you across the Axate network.</p>
-      <div class="balance-row"><span>Balance</span>{#key demo.data.balance}<strong class:balance-bump={!!demo.walletChange.kind} class:balance-spent={demo.walletChange.kind === 'spent'}>{money(demo.data.balance)}</strong>{/key}<button class="wallet-top-up" onclick={topup} aria-label="Top up 1 GBP">Top up £1</button></div>
-      <div class="wallet-sheet-event" class:wallet-sheet-event-visible={!!demo.walletChange.amount} class:wallet-sheet-event-spent={demo.walletChange.kind === 'spent'} aria-hidden="true">
-        {#if demo.walletChange.amount}{#key demo.walletChange.id}<strong>{demo.walletChange.amount}</strong><span>{demo.walletChange.label}</span>{/key}{/if}
-      </div>
-      <div class="price-row"><span>Full editions</span><span>{unlockedCount} unlocked · {money(demo.data.unlockSpend)} paid</span></div>
-      {#if partnerMomentEnabled || demo.data.reward}
-        <div class="price-row"><span>Partner reward</span><span>{demo.data.reward ? '+10p received' : 'Available in this edition'}</span></div>
-      {/if}
-      <p class="fine-print">Powered by <a href="https://axate.com" target="_blank" rel="noopener noreferrer"><b>axate</b></a></p><button class="wallet-reset" onclick={reset}>Reset everything</button>
+      <span class="eyebrow">YOUR AXATE WALLET</span>
+      {@render wallet()}
     {/if}
   {/if}
 </dialog>

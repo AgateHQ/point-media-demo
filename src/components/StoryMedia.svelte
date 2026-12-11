@@ -8,7 +8,9 @@
   import Icon from './Icon.svelte';
   import ResponsiveImage from './ResponsiveImage.svelte';
 
-  let { story, publication, onread }: { story: Story; publication: Publication; onread: () => void } = $props();
+  let { story, publication, onread, scrollToRead = false }: {
+    story: Story; publication: Publication; onread: () => void; scrollToRead?: boolean;
+  } = $props();
   let index = $derived(storyIndex());
   let total = $derived(getStories().length);
   let title = $derived(story.title.replace(/\n/g, ' '));
@@ -30,7 +32,8 @@
   });
 </script>
 
-<section class="story-media" class:branded={hasTextMasthead} aria-labelledby="story-media-title" data-story-id={story.id}>
+<section class="story-media" class:branded={hasTextMasthead} class:scroll-cover={scrollToRead}
+  aria-labelledby="story-media-title" data-story-id={story.id}>
   <div class="story-media-surface">
     <ResponsiveImage class="story-media-photo" image={story.image} alt={story.imageAlt || title}
       sizes="(max-height: 700px) 640px, 960px" priority="high" />
@@ -79,10 +82,10 @@
     <nav class="story-media-nav" aria-label="Story navigation">
       <button class="story-media-icon story-media-previous" type="button" onclick={() => move(-1)}
         disabled={index === 0} aria-label="Previous story"><Icon /></button>
-      <button class="story-media-read" type="button" onclick={onread}>Read story <Icon /></button>
+      <button class="story-media-read" class:scroll-down={scrollToRead} type="button" onclick={onread}>Read story <Icon /></button>
       <button class="story-media-icon" type="button" onclick={() => move(1)} aria-label="Next story"><Icon /></button>
     </nav>
-    <p class="story-media-hint">Swipe right to read</p>
+    <p class="story-media-hint" class:scroll-hint={scrollToRead}>{scrollToRead ? 'Scroll down to read' : 'Swipe right to read'}</p>
   </div>
 </section>
 
@@ -171,7 +174,8 @@
   }
   .story-media h1:focus { outline: none; }
   .story-media-read { flex: 1; padding: 8px 12px; color: #131712; background: #fff; font-size: 1rem; font-weight: 800; }
+  .story-media-read.scroll-down :global(svg) { transform: rotate(90deg); }
   .branded .story-media-read { color: var(--publication-brand-ink); background: var(--publication-accent); }
   .story-media-hint { margin: 10px 0 0; color: #fff; font-size: .875rem; text-align: center; }
-  @media (pointer: fine) { .story-media-hint { display: none; } }
+  @media (pointer: fine) { .story-media-hint:not(.scroll-hint) { display: none; } }
 </style>

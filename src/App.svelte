@@ -5,7 +5,8 @@
   import { discoverVideo } from './discover';
   import { readerGestures } from './gestures';
   import { previewVideo } from './readerMedia';
-  import { resetReaderScroll, settleEditionTurn, turnEdition } from './editionNavigation';
+  import { photoArticleScrollTop, resetReaderScroll, settleEditionTurn, turnEdition } from './editionNavigation';
+  import { prefersReducedMotion } from './motion';
   import Header from './components/Header.svelte';
   import Reader from './components/Reader.svelte';
   import ArticleVideoLead from './components/ArticleVideoLead.svelte';
@@ -23,7 +24,9 @@
     ? getStories()[storyIndex()]
     : undefined);
   let mediaStory = $derived(readerContext.variant === 'real-publishers' ? articleStory : undefined);
-  let showingMedia = $derived(!!mediaStory && !demo.storyView.text);
+  let photoStory = $derived(mediaStory?.image && !mediaStory.videoUrl ? mediaStory : undefined);
+  let separateCover = $derived(photoStory ? undefined : mediaStory);
+  let showingMedia = $derived(!!separateCover && !demo.storyView.text);
   let articleVideo = $derived(articleStory && !showingMedia ? previewVideo(articleStory.videoUrl) : null);
   let videoLink = $derived(articleVideo?.type === 'link' ? articleVideo : undefined);
   let background = $derived(articleStory && !showingMedia && !articleVideo ? discoverVideo({ story: articleStory, publication: pub }) : undefined);
@@ -43,7 +46,7 @@
   });
   function showStoryText(text: boolean) {
     settleEditionTurn();
-    if (!mediaStory || demo.sheet || demo.storyView.text === text) return;
+    if (!separateCover || demo.sheet || demo.storyView.text === text) return;
     if (!text) demo.storyView.scroll = window.scrollY;
     const key = navigationKey;
     void turnEdition(() => { demo.storyView.text = text; }, text ? 'backward' : 'forward', true, text ? demo.storyView.scroll : 0)
@@ -53,8 +56,12 @@
         }
       });
   }
+  function scrollPhotoStory(read: boolean) {
+    window.scrollTo({ top: read ? photoArticleScrollTop() : 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+    document.getElementById(read ? 'article-title' : 'story-media-title')?.focus({ preventScroll: true });
+  }
   function storySwipe(direction: 'left' | 'right' | 'up' | 'down') {
-    if (!mediaStory) return false;
+    if (!separateCover) return false;
     if (direction === 'right' && showingMedia) showStoryText(true);
     else if (direction === 'left' && !showingMedia) showStoryText(false);
     else if (showingMedia && (direction === 'up' || direction === 'down')) move(direction === 'up' ? 1 : -1);
@@ -62,7 +69,7 @@
     return true;
   }
   function keydown(event: KeyboardEvent) {
-    if (demo.sheet || event.defaultPrevented || demo.data.screen !== 'reader'
+    if (demo.sheet || event.defaultPrevented || demo.data.screen === 'network'
       || (event.target instanceof Element && event.target.closest('input,textarea,select,video,[contenteditable]'))) return;
     if (event.key === 'ArrowRight') {
       event.preventDefault();
@@ -71,7 +78,7 @@
     }
     if (event.key === 'ArrowLeft') {
       event.preventDefault();
-      if (mediaStory && !showingMedia) showStoryText(false);
+      if (separateCover && !showingMedia) showStoryText(false);
       else move(-1);
     }
     if (showingMedia && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
@@ -118,13 +125,19 @@
           <ArticleVideoLead story={articleStory} video={articleVideo} {background} portrait={!!mediaStory && articleVideo?.type === 'file'} />
         {/key}
       {/if}
+      {#if photoStory}
+        {#key navigationKey}
+          <StoryMedia story={photoStory} publication={pub} scrollToRead onread={() => scrollPhotoStory(true)} />
+        {/key}
+      {/if}
       {#if !showingMedia}<EditionJourney />{/if}
       {#key navigationKey}
         {#if demo.data.screen === 'complete'}<Complete />
-        {:else if showingMedia && mediaStory}
-          <StoryMedia story={mediaStory} publication={pub} onread={() => showStoryText(true)} />
+        {:else if showingMedia && separateCover}
+          <StoryMedia story={separateCover} publication={pub} onread={() => showStoryText(true)} />
         {:else}
-          <Reader {hasVideoLead} {videoLink} onshowmedia={mediaStory ? () => showStoryText(false) : undefined} />
+          <Reader {hasVideoLead} {videoLink} photoCover={!!photoStory}
+            onshowmedia={photoStory ? () => scrollPhotoStory(false) : separateCover ? () => showStoryText(false) : undefined} />
         {/if}
       {/key}
       {/if}

@@ -1,13 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { demo, editionPrice, getStories, ensureBalance, unlockEdition } from '../demo.svelte';
+  import { photoArticleScrollTop } from '../editionNavigation';
   import { reducedMotionPreference } from '../motion';
-  let { storyId, accent }: { storyId: string; accent: string } = $props();
+  let { storyId, accent, photoCover }: { storyId: string; accent: string; photoCover: boolean } = $props();
   let zone: HTMLElement;
   let boundary: HTMLSpanElement;
   let progress = $state(0);
   let opening = $state(false);
   let toppedUp = $state(false);
+  let coverScrolled = $state(false);
   let status = $derived(opening ? (toppedUp ? 'Opening full edition next' : `Charging ${editionPrice}p to your wallet`)
     : progress > .72 ? `Opening edition · ${editionPrice}p` : progress > .15 ? `${editionPrice}p charge approaching` : 'Scroll to continue');
 
@@ -21,6 +23,7 @@
     let geometryDirty = true;
     let start = 0;
     let end = 0;
+    let coverEnd = 0;
     let minimumScroll = 240;
     const motion = reducedMotionPreference();
     const finishOpening = () => {
@@ -45,13 +48,15 @@
         const visibleBottom = window.innerHeight - zone.getBoundingClientRect().height;
         start = content.getBoundingClientRect().top + window.scrollY - visibleBottom;
         end = boundary.getBoundingClientRect().top + window.scrollY - visibleBottom;
+        coverEnd = photoCover ? photoArticleScrollTop() : 0;
         minimumScroll = Math.max(240, window.innerHeight * .45);
         geometryDirty = false;
       }
+      coverScrolled = window.scrollY >= coverEnd - 1;
       initialScroll = Math.min(initialScroll, window.scrollY);
       progress = Math.max(0, Math.min(1,
         (window.scrollY - start) / Math.max(1, end - start),
-        (window.scrollY - initialScroll) / minimumScroll));
+        (window.scrollY - Math.max(initialScroll, coverEnd)) / minimumScroll));
       // Resuming a text view can restore an already-scrolled preview. Only a
       // subsequent scroll should initiate the unlock from that position.
       if (restoringScroll) {
@@ -90,7 +95,7 @@
 </script>
 
 <span bind:this={boundary} class="unlock-boundary" aria-hidden="true"></span>
-<footer bind:this={zone} class="scroll-unlock" class:unlocking={opening} data-story={storyId}
+<footer bind:this={zone} class="scroll-unlock" class:unlocking={opening} class:cover-unlock-hidden={photoCover && !coverScrolled} data-story={storyId}
   role="progressbar" aria-label={`Full edition unlocks automatically for ${editionPrice} pence, charged once for all ${getStories().length} articles`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress * 100)}
   style={`--unlock-accent:${accent};--unlock-progress:${progress}`}>
   <strong>{opening ? (toppedUp ? 'Demo balance topped up' : 'Opening full edition') : `Full edition · ${editionPrice}p`}</strong>
@@ -98,3 +103,7 @@
   <span class="scroll-unlock-track" aria-hidden="true"><i></i></span>
   <span class="scroll-unlock-status">{status}</span>
 </footer>
+
+<style>
+  .cover-unlock-hidden { visibility: hidden; }
+</style>

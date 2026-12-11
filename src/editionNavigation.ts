@@ -30,6 +30,10 @@ export function resetReaderScroll(top = 0) {
   window.scrollTo({ top, left: 0, behavior: 'instant' });
 }
 
+export function photoArticleScrollTop() {
+  return document.querySelector<HTMLElement>('.reader > .scroll-cover')?.offsetHeight ?? 0;
+}
+
 // Commit a pending capture before calculating the next destination. Rapid swipes
 // still count individually; an obsolete transition never replays its update.
 export function settleEditionTurn() {
@@ -41,7 +45,7 @@ export function settleEditionTurn() {
   turn.finish();
 }
 
-export function turnEdition(update: () => void, direction: TurnDirection, animate = true, scrollTop = 0): Promise<void> {
+export function turnEdition(update: () => void, direction: TurnDirection, animate = true, scrollTop: number | (() => number) = 0): Promise<void> {
   settleEditionTurn();
   let applied = false;
   const apply = () => {
@@ -51,7 +55,7 @@ export function turnEdition(update: () => void, direction: TurnDirection, animat
     // end position and trigger its scroll-to-unlock or collection timers.
     resetReaderScroll();
     flushSync(update);
-    resetReaderScroll(scrollTop);
+    resetReaderScroll(typeof scrollTop === 'function' ? scrollTop() : scrollTop);
     if (document.documentElement.dataset.editionTurn) setTurnCanvas();
   };
   const motion = reducedMotionPreference();

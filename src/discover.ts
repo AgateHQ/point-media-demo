@@ -3,7 +3,7 @@ import type { PublicDiscoverArticle } from './editionContent';
 import { publicationTheme } from './publicationTheme';
 import { youtubeVideoId } from './readerMedia';
 
-export type DiscoverView = 'articles' | 'bookshelf' | 'favourites';
+export type DiscoverView = 'articles' | 'bookshelf' | 'favourites' | 'axate';
 
 export interface DiscoverArticle {
   story: Pick<Story, 'id' | 'title' | 'tag' | 'image' | 'videoUrl'>;

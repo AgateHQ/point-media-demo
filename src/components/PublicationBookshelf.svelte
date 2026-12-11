@@ -15,7 +15,7 @@
   } = $props();
   const currentPublicationId = untrack(() => demo.data.publication);
   let currentEdition = $derived(editions.find(edition => edition.publication.id === currentPublicationId));
-  let shelf = $derived(currentEdition ? [currentEdition, ...editions.filter(edition => edition !== currentEdition)] : editions);
+  let shelf = $derived(!favourites && currentEdition ? [currentEdition, ...editions.filter(edition => edition !== currentEdition)] : editions);
   let track = $state<HTMLUListElement>();
   let atStart = $state(true);
   let atEnd = $state(true);
@@ -70,7 +70,7 @@
     <div class="bookshelf-empty">
       {#if favourites}
         <h3>No favourites yet</h3>
-        <p>Open a publisher and tap the heart to save it here.</p>
+        <p>Tap the plus on a Discover story to save its publisher here.</p>
       {:else}
         <p>No editions available.</p>
       {/if}
@@ -116,14 +116,14 @@
   }
   .bookshelf-heading { display: flex; justify-content: space-between; align-items: end; gap: 8px; padding-inline: var(--shelf-gutter); }
   .bookshelf-heading h2 { margin: 0; font: 800 clamp(1.5rem, 7vw, 2.125rem)/1.08 'Manrope', sans-serif; letter-spacing: -.045em; }
-  .bookshelf-heading p, .shelf-details { color: #555; font: 700 .8125rem/1.3 var(--publication-ui, 'DM Sans', sans-serif); }
+  .bookshelf-heading p, .shelf-details { color: #bed0c2; font: 700 .8125rem/1.3 var(--publication-ui, 'DM Sans', sans-serif); }
   .bookshelf-heading p { margin: 6px 0 0; }
   .bookshelf-controls { display: flex; flex: none; gap: 8px; }
-  .bookshelf-controls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #0002; border-radius: 50%; background: #fff; color: #171717; }
+  .bookshelf-controls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #f5f7f153; border-radius: 12px; background: #172a20; color: #f5f7f1; }
   .bookshelf-controls button:disabled { opacity: .4; cursor: default; }
   .bookshelf-controls :global(svg) { width: 18px; height: 18px; }
   .bookshelf-previous :global(svg) { transform: rotate(180deg); }
-  .bookshelf-empty { max-width: 16rem; margin: 12px auto 20px; text-align: center; color: #343434; }
+  .bookshelf-empty { max-width: 16rem; margin: 24px auto 20px; padding-inline: 12px; text-align: center; color: #d2e1d6; }
   .bookshelf-empty h3 { margin: 0 0 8px; font-size: 1.125rem; }
   .bookshelf-empty p { margin: 0; font-size: .9375rem; line-height: 1.5; }
   .bookshelf-track { display: flex; flex: none; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; margin: 0; padding: 6px var(--shelf-gutter) 16px; list-style: none; scroll-snap-type: x mandatory; scroll-padding-inline: var(--shelf-gutter); }
@@ -134,7 +134,6 @@
   [aria-current=true] .shelf-cover { border-color: var(--book-brand); box-shadow: 0 0 0 1px var(--book-brand), 4px 4px 12px #0002; }
   .shelf-cover::after { content: ''; position: absolute; z-index: 2; inset: 0; background: linear-gradient(90deg, #0000000c, #ffffff66 2%, #00000008 4%, transparent 7%); pointer-events: none; }
   .bookshelf-publication:hover .shelf-cover, .bookshelf-publication:focus-visible .shelf-cover { transform: translateY(-3px); }
-  .bookshelf-publication:focus-visible, .bookshelf-controls button:focus-visible { outline: 2px solid #171717; outline-offset: 3px; }
   .shelf-masthead { display: flex; align-items: center; justify-content: center; height: 46px; flex-shrink: 0; padding: 6px 10px; background: #fff; }
   .shelf-masthead :global(.publication-logo) { width: 100%; height: 100%; object-fit: contain; object-position: center; }
   .shelf-masthead.text-masthead { height: auto; min-height: 46px; color: var(--book-masthead-ink); background: var(--book-masthead); border-bottom: 1px solid var(--book-brand); }

@@ -1,6 +1,6 @@
 import { publications, stories, legacyPublicationIds, storySections, readerContext } from './data';
 import { editionNavigation } from './editionContent';
-import { settleEditionTurn, turnEdition } from './editionNavigation';
+import { photoArticleScrollTop, settleEditionTurn, turnEdition } from './editionNavigation';
 import { readerRuntime } from './readerRuntime.svelte';
 import { resetNewsletters } from './newsletter.svelte';
 
@@ -27,6 +27,8 @@ export type SheetKind = 'discover' | 'network' | 'wallet' | 'install' | 'collect
 const storageKey = readerContext.edition
   ? `the-point-${readerContext.preview ? 'preview' : 'publication'}-edition-${readerContext.edition.id}`
   : readerContext.variant === 'real-publishers' ? 'the-point-real-publishers-v1' : 'the-point-demo-v3';
+const publicFavouritesKey = 'the-point-publication-favourites-v1';
+const publicReader = readerContext.edition?.mode === 'publication';
 export const editionPrice = 20;
 // Keep the partner content and its saved position available for a later return.
 export const partnerMomentEnabled = false;
@@ -135,6 +137,7 @@ if (directPublication && restored.publication !== directPublication.id) {
   restored.screen = 'reader';
 }
 if (readerContext.edition?.mode === 'publication') {
+  restored.favouritePublicationIds = readPublicFavourites() ?? [];
   const articleId = new URLSearchParams(window.location.search).get('article');
   const index = readerContext.edition.articles.findIndex(article => article.id === articleId);
   if (index >= 0) {
@@ -315,7 +318,7 @@ export function openStory(id: string, publicationId = demo.data.publication, clo
     demo.data.screen = 'reader';
     if (closeSheet) demo.sheet = null;
     mark(readArticle);
-  }, direction, animate);
+  }, direction, animate, readArticle ? photoArticleScrollTop : 0);
 }
 export async function readStory(id: string) {
   const publicationId = demo.data.publication;
@@ -331,12 +334,47 @@ export function persist() {
   try { localStorage.setItem(storageKey, json); } catch { /* Fall back to session storage. */ }
   try { sessionStorage.setItem(storageKey, json); } catch { /* Reading still works without storage. */ }
 }
+function readPublicFavourites() {
+  for (const storage of ['localStorage', 'sessionStorage'] as const) {
+    try {
+      const json = window[storage].getItem(publicFavouritesKey);
+      if (!json) continue;
+      const ids: unknown = JSON.parse(json);
+      if (Array.isArray(ids)) return [...new Set(ids.filter((id): id is string => typeof id === 'string'))];
+    } catch { /* Try the next storage option. */ }
+  }
+}
+function persistPublicFavourites(ids: string[]) {
+  const json = JSON.stringify(ids);
+  try { localStorage.setItem(publicFavouritesKey, json); } catch { /* Fall back to session storage. */ }
+  try { sessionStorage.setItem(publicFavouritesKey, json); } catch { /* Favourites still work in this tab. */ }
+}
+function favouritePublicationId(id: string) {
+  return readerContext.edition?.mode === 'publication' && id === readerContext.publicationId
+    ? readerContext.edition.publication.slug || id
+    : id;
+}
+export function isFavouritePublication(id: string) {
+  return demo.data.favouritePublicationIds.includes(favouritePublicationId(id));
+}
 export function toggleFavouritePublication(id: string) {
-  const favourites = demo.data.favouritePublicationIds;
-  demo.data.favouritePublicationIds = favourites.includes(id)
-    ? favourites.filter(favourite => favourite !== id)
-    : [...favourites, id];
+  const key = favouritePublicationId(id);
+  const saved = isFavouritePublication(id);
+  const stored = publicReader ? readPublicFavourites() : undefined;
+  const favourites = stored ?? demo.data.favouritePublicationIds;
+  demo.data.favouritePublicationIds = saved
+    ? favourites.filter(favourite => favourite !== key)
+    : [...new Set([...favourites, key])];
+  if (publicReader) persistPublicFavourites(demo.data.favouritePublicationIds);
   persist();
+}
+export function nextFavouritePublication() {
+  const favourites = publications.filter(publication => publication.storyOrder.length > 0
+    && isFavouritePublication(publication.id));
+  if (!favourites.length) return;
+  const index = favourites.findIndex(publication => publication.id === demo.data.publication);
+  const next = favourites[(index + 1) % favourites.length];
+  return next?.id === demo.data.publication ? undefined : next;
 }
 export function mark(readArticle = false) {
   demo.storyView = { text: readArticle, scroll: 0 };
@@ -383,7 +421,7 @@ export function home() {
 export function start() {
   return turnEdition(() => { demo.data.paid = true; demo.data.screen = 'reader'; mark(); }, 'forward', false);
 }
-export function selectPublication(id: string) {
+export function selectPublication(id: string, animate = false) {
   if (!publications.some(p => p.id === id)) return;
   return turnEdition(() => {
     demo.data.publication = id;
@@ -391,10 +429,22 @@ export function selectPublication(id: string) {
     demo.data.screen = 'reader';
     demo.sheet = null;
     mark();
-  }, 'forward', false);
+  }, 'forward', animate);
 }
 export function move(delta: number) {
   settleEditionTurn();
+  if (demo.data.screen === 'complete') {
+    if (delta < 0) {
+      const last = getStories().at(-1);
+      if (last) return openStory(last.id);
+    }
+    if (delta > 0) {
+      const next = nextFavouritePublication();
+      if (next) return selectPublication(next.id, !demo.sheet);
+      if (!readerContext.edition || readerContext.preview) notify('Favourite another publisher to swipe to its edition.');
+    }
+    return;
+  }
   if (demo.data.screen !== 'reader') return;
   if (delta < 0 && demo.data.position === 0) return;
   const edition = getStories();
@@ -476,6 +526,7 @@ export function reset() {
   turnEdition(() => {
     demo.sheet = null;
     demo.data = fresh();
+    if (publicReader) persistPublicFavourites([]);
     resetNewsletters();
     mark();
   }, 'forward', false);

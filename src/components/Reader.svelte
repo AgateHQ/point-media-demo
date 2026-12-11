@@ -17,9 +17,10 @@
   import StoryVideo from './StoryVideo.svelte';
   import NewsletterSignup from './NewsletterSignup.svelte';
 
-  let { hasVideoLead, videoLink, onshowmedia }: {
+  let { hasVideoLead, videoLink, photoCover, onshowmedia }: {
     hasVideoLead: boolean;
     videoLink?: PreviewVideo;
+    photoCover: boolean;
     onshowmedia?: () => void;
   } = $props();
   let pub = $derived(currentPub());
@@ -180,7 +181,9 @@
         <span class="article-label">{#if pub.id === 'the-scoop'}<span aria-hidden="true">★</span>{/if}{story.tag}</span>
         <span class="article-section">{section}</span>
       </div>
-      {#if !hasVideoLead}<h1 id="article-title" tabindex="-1">{story.title.replace(/\n/g, ' ')}</h1>{/if}
+      {#if !hasVideoLead}
+        <svelte:element this={photoCover ? 'h2' : 'h1'} id="article-title" tabindex="-1">{story.title.replace(/\n/g, ' ')}</svelte:element>
+      {/if}
       {#if story.subtitle}<p class="standfirst">{story.subtitle}</p>{/if}
       <div class="article-byline">
         <span>
@@ -211,7 +214,7 @@
         <p class="article-source"><a href={story.source.url} target="_blank" rel="noopener noreferrer">Read the full report at {story.source.name} ↗</a></p>
       {/if}
     </div>
-    {#if !expanded}<ScrollUnlock storyId={story.id} accent={pub.brand} />{/if}
+    {#if !expanded}<ScrollUnlock storyId={story.id} accent={pub.brand} {photoCover} />{/if}
     {#if finalArticle}
       <FinalArticleMoment storyId={story.id} {collected} />
     {:else if index === halfway.target - 1}

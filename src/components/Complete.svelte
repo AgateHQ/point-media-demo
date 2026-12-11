@@ -1,11 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { demo, currentPub, editionXp, getStories, networkXp, pubCollected, readingInsight, readingStreak, recentReadingHistory, xpRules, home, openStory, openSheet, selectPublication, partnerMomentEnabled } from '../demo.svelte';
+  import { demo, currentPub, editionXp, getStories, networkXp, pubCollected, readingInsight, readingStreak, recentReadingHistory, xpRules, home, move, nextFavouritePublication, openSheet, selectPublication, partnerMomentEnabled } from '../demo.svelte';
   import { publications, stories, nextPublicationId } from '../data';
   import { reducedMotionPreference } from '../motion';
   import Icon from './Icon.svelte';
   let pub = $derived(currentPub());
-  let nextPub = $derived(publications.find(item => item.id === nextPublicationId(pub.id))!);
+  let nextFavourite = $derived(nextFavouritePublication());
+  let nextPub = $derived(nextFavourite ?? publications.find(item => item.id === nextPublicationId(pub.id))!);
   let preview = $derived(stories[nextPub.storyOrder[Math.min(3, nextPub.storyOrder.length - 1)]]);
   let streak = $derived(readingStreak());
   let recentDays = $derived(recentReadingHistory());
@@ -172,12 +173,14 @@
   });
 
   function again() { home(); }
-  function last() { openStory(getStories().at(-1)!.id); }
-  function nextEdition() { selectPublication(nextPublicationId(pub.id)); }
+  function nextEdition() {
+    if (nextFavourite) move(1);
+    else selectPublication(nextPub.id);
+  }
 </script>
 
 <div class="completion" aria-labelledby="completion-title">
-  <div class="completion-top"><button class="completion-back" onclick={last} aria-label="Back to the last article"><Icon /><span>Last article</span></button></div>
+  <div class="completion-top"><button class="completion-back" onclick={() => move(-1)} aria-label="Back to the last article"><Icon /><span>Last article</span></button></div>
   <section class="completion-celebration" data-completion-celebration>
     <div class="completion-kicker"><span>Edition complete</span><span>{pub.name}</span></div>
     <div class="completion-passage">
@@ -309,7 +312,7 @@
       <strong>ACCESS {String(storyTotal + 1).padStart(2, '0')}</strong>
     </footer>
   </article>
-  <button class="primary" onclick={nextEdition} style:background={pub.accent}>Explore another edition <Icon /></button>
+  <button class="primary" onclick={nextEdition} style:background={pub.accent}>{nextFavourite ? `Read ${nextFavourite.name}` : 'Explore another edition'} <Icon /></button>
   <button class="completion-secondary" onclick={() => openSheet('collection')}>Your daily set · {collectedCount} / {storyTotal} collected</button>
   <button class="completion-secondary" onclick={again}>Read this edition again</button>
   <button class="completion-network-cue" onclick={() => openSheet('network')} style={`--completion-accent:${pub.accent}`}><span><Icon /></span><strong>Swipe up to see the rest of the network</strong></button>
